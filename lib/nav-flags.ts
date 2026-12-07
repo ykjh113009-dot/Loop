@@ -14,7 +14,7 @@ export const DEFAULT_FLAGS: NavFlags = { houses: true, looped: false, newspaper:
 // Features that exist in the app today. A switch in the database does nothing until its feature is built and listed
 // here, so a school can never turn on a menu item that leads nowhere. Flip each one when its stage ships.
 export const BUILT: Record<"looped" | "newspaper" | "wrapped" | "yearbook", boolean> = {
-  looped: false,
+  looped: true,
   newspaper: false,
   wrapped: false,
   yearbook: false,

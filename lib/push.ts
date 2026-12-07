@@ -28,6 +28,9 @@ export async function dispatchPush() {
 
   let sent = 0;
   const dead: string[] = [];
+  // For each notification: did at least one phone get it, and did any send fail for a temporary reason?
+  const delivered = new Set<string>();
+  const failedTemporarily = new Set<string>();
   await Promise.all(
     batch.flatMap((n) =>
       subscriptions
@@ -40,14 +43,20 @@ export async function dispatchPush() {
               { TTL: 60 * 60 * 12 },
             );
             sent++;
+            delivered.add(n.id);
           } catch (error) {
-            // 404/410 means the phone unsubscribed: forget it.
+            // 404/410 means the phone unsubscribed: forget it. Anything else (network, push service busy) may work later.
             const status = (error as { statusCode?: number }).statusCode;
             if (status === 404 || status === 410) dead.push(s.id);
+            else failedTemporarily.add(n.id);
           }
         }),
     ),
   );
   if (dead.length) await admin.from("push_subscriptions").delete().in("id", dead);
+  // Hand back notifications that reached nobody because of a temporary failure. The database allows 3 tries in all,
+  // and only notifications under an hour old are ever sent, so this cannot loop or spam.
+  const retry = [...failedTemporarily].filter((id) => !delivered.has(id));
+  if (retry.length) await (admin as unknown as { rpc: (f: string, a: object) => PromiseLike<unknown> }).rpc("release_push", { p_ids: retry });
   return { sent };
 }
