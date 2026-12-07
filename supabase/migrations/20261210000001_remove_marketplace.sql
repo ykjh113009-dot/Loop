@@ -24,9 +24,5 @@ drop table if exists public.listings       cascade;
 
 commit;
 
--- FOLLOW-UP (separate migration, after review): redefine the shared functions
--- that still contain an unreachable 'listing' branch (admin_content_list,
--- admin_hide_content, admin_restore_content, admin_edit_content,
--- admin_purge_content, content_can_hide, moderate_report, hold_if_blocked,
--- report_if_held, reports_before_insert, reports_after_insert,
--- achievement_metric, school_stats_phase2) and drop admin_content_feed.
+-- Step 2 (shared functions, listing branches removed) is in
+-- 20261210000002_marketplace_function_cleanup.sql.
