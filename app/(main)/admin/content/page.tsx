@@ -20,7 +20,6 @@ const KINDS = [
   { id: "message", label: "Group chats" },
   { id: "club", label: "Clubs" },
   { id: "group", label: "Groups" },
-  { id: "listing", label: "Marketplace" },
   { id: "event", label: "Events" },
   { id: "poll", label: "Polls" },
   { id: "resource", label: "Library" },
@@ -29,13 +28,13 @@ const KINDS = [
   { id: "announcement", label: "Announcements" },
   { id: "council", label: "Council" },
 ] as const;
-const LABEL: Record<string, string> = { post: "Post", comment: "Comment", message: "Group chat message", club: "Club", group: "Group", listing: "Marketplace", event: "Event", poll: "Poll", resource: "Library", challenge: "Challenge", volunteering: "Volunteering", announcement: "Announcement", council: "Council post" };
+const LABEL: Record<string, string> = { post: "Post", comment: "Comment", message: "Group chat message", club: "Club", group: "Group", event: "Event", poll: "Poll", resource: "Library", challenge: "Challenge", volunteering: "Volunteering", announcement: "Announcement", council: "Council post" };
 const OPEN: Record<string, (id: string) => string> = {
-  post: (id) => `/post/${id}`, club: (id) => `/clubs/${id}`, group: (id) => `/groups/${id}`, listing: (id) => `/market/${id}`,
+  post: (id) => `/post/${id}`, club: (id) => `/clubs/${id}`, group: (id) => `/groups/${id}`,
   event: (id) => `/events/${id}`, resource: (id) => `/academic-resources/resource/${id}`, challenge: (id) => `/challenges/${id}`,
 };
 // What each kind's "title" field means when editing (posts and comments have only text).
-const TITLE_LABEL: Record<string, string> = { listing: "Title", group: "Name", club: "Name", event: "Title", poll: "Question", challenge: "Title", volunteering: "Title", announcement: "Title", council: "Title" };
+const TITLE_LABEL: Record<string, string> = { group: "Name", club: "Name", event: "Title", poll: "Question", challenge: "Title", volunteering: "Title", announcement: "Title", council: "Title" };
 // Kinds that are not hidden: shown with Delete for good directly (Super Admin).
 const NO_HIDE = new Set(["poll", "announcement", "council"]);
 const NO_STATUS_CHIP = new Set(["visible", "approved", "active", "open"]);
@@ -55,7 +54,8 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/admin/content"
   const view = sp.view === "removed" ? "removed" : "active";
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_content_list", { p_kind: kind, p_view: view, p_limit: 80 });
-  const rows = data ?? [];
+  // Marketplace items that may still be in the database are not shown: Loop no longer has a Marketplace.
+  const rows = (data ?? []).filter((r) => r.kind !== "listing");
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">

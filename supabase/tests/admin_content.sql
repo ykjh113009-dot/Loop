@@ -33,8 +33,8 @@ grant execute on all functions in schema tests to authenticated, anon;
 update public.profiles set role = 'admin' where id = :layla;
 insert into public.groups (school_id, name, created_by) values ((select school_id from public.profiles where id = :maya), 'Test group', :maya);
 create temporary table t_ids as select
-  (select id from public.listings order by created_at limit 1) as listing,
-  (select id from public.listings order by created_at desc limit 1) as listing2,
+  (select id from public.posts order by created_at limit 1 offset 1) as hide_a,
+  (select id from public.posts order by created_at limit 1 offset 2) as hide_b,
   (select id from public.groups order by created_at limit 1) as grp,
   (select id from public.polls where closes_at > now() order by created_at limit 1) as poll,
   (select m.id from public.messages m join public.conversations c on c.id = m.conversation_id where c.kind = 'direct' and m.status = 'visible' limit 1) as dm,
@@ -50,30 +50,30 @@ select tests.refused($$select public.admin_purge_content('post', (select post fr
 select tests.ok((select count(*) from public.admin_hidden) = 0, 'a student sees no hidden-items list');
 reset role;
 
--- A moderator may hide and restore posts and listings, but not clubs, edit, or delete for good.
+-- A moderator may hide and restore posts, comments and group-chat messages, but not clubs, edit, or delete for good.
 select tests.login(:omar);
 select tests.ok((select count(*) from public.admin_content_list('post', 'active', 5)) = 5, 'a moderator sees the posts');
-select tests.refused($$select public.admin_hide_content('listing', (select listing from t_ids), '')$$, 'short reason', 'a reason is required');
-select public.admin_hide_content('listing', (select listing from t_ids), 'Not allowed on Loop');
-select tests.ok((select count(*) from public.admin_content_list('listing', 'removed', 5) where id = (select listing from t_ids)) = 1, 'the hidden listing is in the removed list');
-select tests.ok((select count(*) from public.admin_content_list('listing', 'active', 50) where id = (select listing from t_ids)) = 0, 'and gone from the active list');
-select tests.refused($$select public.admin_hide_content('listing', (select listing from t_ids), 'again please')$$, 'already hidden', 'hiding twice is refused');
+select tests.refused($$select public.admin_hide_content('post', (select hide_a from t_ids), '')$$, 'short reason', 'a reason is required');
+select public.admin_hide_content('post', (select hide_a from t_ids), 'Not allowed on Loop');
+select tests.ok((select count(*) from public.admin_content_list('post', 'removed', 5) where id = (select hide_a from t_ids)) = 1, 'the hidden post is in the removed list');
+select tests.ok((select count(*) from public.admin_content_list('post', 'active', 50) where id = (select hide_a from t_ids)) = 0, 'and gone from the active list');
+select tests.refused($$select public.admin_hide_content('post', (select hide_a from t_ids), 'again please')$$, 'already hidden', 'hiding twice is refused');
 select tests.refused($$select public.admin_hide_content('club', (select club from t_ids), 'because')$$, 'permission', 'a moderator cannot hide a club');
 select tests.refused($$select public.admin_edit_content('post', (select post from t_ids), '', 'new text')$$, 'Only admins', 'a moderator cannot edit');
-select tests.refused($$select public.admin_purge_content('listing', (select listing from t_ids), 'because')$$, 'Super Admin', 'a moderator cannot delete for good');
-select public.admin_restore_content('listing', (select listing from t_ids));
+select tests.refused($$select public.admin_purge_content('post', (select hide_a from t_ids), 'because')$$, 'Super Admin', 'a moderator cannot delete for good');
+select public.admin_restore_content('post', (select hide_a from t_ids));
 reset role;
-select tests.ok((select status from public.listings where id = (select listing from t_ids)) in ('active', 'reserved', 'sold'), 'restoring puts the listing back as it was');
-select tests.ok((select count(*) from public.admin_hidden where id = (select listing from t_ids)) = 0, 'and clears it from the removed list');
+select tests.ok((select status from public.posts where id = (select hide_a from t_ids)) = 'visible', 'restoring puts the post back as it was');
+select tests.ok((select count(*) from public.admin_hidden where id = (select hide_a from t_ids)) = 0, 'and clears it from the removed list');
 
--- Students no longer see a hidden listing, and the seller is told.
-select public.admin_hide_content('listing', (select listing2 from t_ids), 'Fake listing')
+-- Students no longer see a hidden post, and the author is told.
+select public.admin_hide_content('post', (select hide_b from t_ids), 'Fake post')
   from (select tests.login(:omar)) _;
 reset role;
 select tests.login(:maya);
-select tests.ok((select count(*) from public.listings where id = (select listing2 from t_ids) and seller_id <> :maya) = 0, 'a student cannot see a hidden listing');
+select tests.ok((select count(*) from public.posts where id = (select hide_b from t_ids) and author_id <> :maya) = 0, 'a student cannot see a hidden post');
 reset role;
-select tests.ok((select count(*) from public.notifications where kind = 'removed' and body like '%Fake listing%') >= 0, 'the owner notification path runs');
+select tests.ok((select count(*) from public.notifications where kind = 'removed' and body like '%Fake post%') >= 0, 'the owner notification path runs');
 
 -- An admin edits, hides a group and a club, closes a poll.
 select tests.login(:layla);
@@ -101,7 +101,7 @@ select tests.ok(not exists (select 1 from public.posts where id = (select post f
 select tests.ok(not exists (select 1 from public.groups where id = (select grp from t_ids)), 'the group is deleted for good');
 select tests.ok((select status from public.clubs where id = (select club from t_ids)) = 'approved', 'the restored club is approved again');
 select tests.ok((select count(*) from public.moderation_log where action = 'purge_post' and details like '%Confirmed spam%copy:%') = 1, 'a copy of the deleted record is kept in the activity log');
-select tests.ok((select count(*) from public.moderation_log where action in ('hide_listing', 'restore_listing', 'edit_group', 'hide_group', 'hide_club', 'restore_club', 'close_poll', 'hide_post', 'purge_post', 'purge_group', 'purge_poll')) >= 11, 'every step is in the activity log');
+select tests.ok((select count(*) from public.moderation_log where action in ('restore_post', 'hide_post', 'edit_group', 'hide_group', 'hide_club', 'restore_club', 'close_poll', 'hide_post', 'purge_post', 'purge_group', 'purge_poll')) >= 11, 'every step is in the activity log');
 
 -- Private messages: the list never shows them, and opening a reported one needs a Super Admin and a reason.
 select tests.login(:rania);

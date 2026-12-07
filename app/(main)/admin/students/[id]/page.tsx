@@ -19,7 +19,7 @@ const RESTRICTIONS: Record<string, string> = {
   commenting: "Commenting and answering",
   messaging: "Messaging",
   creating_groups: "Creating clubs and groups",
-  publishing: "Publishing (events, listings, suggestions)",
+  publishing: "Publishing (events, suggestions)",
 };
 
 async function Student({ params }: { params: PageProps<"/admin/students/[id]">["params"] }) {

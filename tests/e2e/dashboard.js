@@ -27,7 +27,7 @@ async function signIn(browser, email, viewport, mobile = false) {
   check('The banner has the welcome line and the decoration', t.includes('Keep learning, keep growing') && ((await p.locator('[data-home-hero] [data-banner-art]').count()) === 1));
 
   const qa = await p.locator('[data-quick-actions] a').evaluateAll(els => els.map(e => [e.textContent.trim(), e.getAttribute('href')]));
-  check('5 quick actions with the right links', JSON.stringify(qa) === JSON.stringify([['Join a Challenge', '/challenges'], ['Library', '/academic-resources'], ['Events', '/events'], ['Announcements', '/announcements'], ['Marketplace', '/marketplace']]), JSON.stringify(qa));
+  check('5 quick actions with the right links', JSON.stringify(qa) === JSON.stringify([['Join a Challenge', '/challenges'], ['Library', '/academic-resources'], ['Events', '/events'], ['Announcements', '/announcements'], ['Top 10 Prizes', '/shop?view=top10']]), JSON.stringify(qa));
   for (const c of ['feed', 'calendar', 'leaderboard']) check(`The ${c} card is on the page`, (await p.locator(`[data-card=${c}]`).count()) === 1);
 
   // real data
@@ -43,7 +43,7 @@ async function signIn(browser, email, viewport, mobile = false) {
   await p.locator('[data-card=leaderboard] [role=tab]', { hasText: 'Grades' }).click(); await p.waitForTimeout(200);
   check('Switching the leaderboard tab shows that list', (await p.locator('[data-leader-list=grades], [data-card=leaderboard] p').count()) > 0);
   const sc = await p.locator('[data-shortcut]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-shortcut'), e.querySelector('a').getAttribute('href')]));
-  check('Four shortcut cards: Academic Library, Events, Announcements, Marketplace', JSON.stringify(sc) === JSON.stringify([['Academic Library', '/academic-resources'], ['Events', '/events'], ['Announcements', '/announcements'], ['Marketplace', '/marketplace']]), JSON.stringify(sc));
+  check('Four shortcut cards: Academic Library, Events, Announcements, Top 10 Prizes', JSON.stringify(sc) === JSON.stringify([['Academic Library', '/academic-resources'], ['Events', '/events'], ['Announcements', '/announcements'], ['Top 10 Prizes', '/shop?view=top10']]), JSON.stringify(sc));
   check('No sideways scroll on the computer', (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
 
   // links work
@@ -65,7 +65,7 @@ async function signIn(browser, email, viewport, mobile = false) {
   for (const w of [360, 390, 430]) {
     const s = await signIn(browser, 'demo.layla@pioneers.edu.ps', { width: w, height: 800 }, true);
     const m = await s.p.evaluate((w) => ({ over: Math.max(document.documentElement.scrollWidth, innerWidth) - w, tabs: [...document.querySelectorAll('[data-bottom-tabs] a')].map(a => a.textContent.trim()), fab: !!document.querySelector('a[aria-label="New post"]'), sidebar: getComputedStyle(document.querySelector('[data-sidebar-root]')).display }), w);
-    check(`Phone ${w}px: no sideways scroll, sidebar hidden, five tabs, new-post button`, m.over <= 0 && m.sidebar === 'none' && JSON.stringify(m.tabs) === JSON.stringify(['Home', 'Community', 'School', 'Learn', 'Market']) && m.fab, JSON.stringify(m));
+    check(`Phone ${w}px: no sideways scroll, sidebar hidden, five tabs, new-post button`, m.over <= 0 && m.sidebar === 'none' && JSON.stringify(m.tabs) === JSON.stringify(['Home', 'Community', 'School', 'Learn', 'Rewards']) && m.fab, JSON.stringify(m));
     const small = await s.p.evaluate(() => [...document.querySelectorAll('[data-bottom-tabs] a, [data-quick-actions] a')].filter(a => a.getBoundingClientRect().height < 44).length);
     check(`Phone ${w}px: tabs and quick actions are at least 44 px tall`, small === 0, small + ' too small');
     await s.ctx.close();

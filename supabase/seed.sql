@@ -370,27 +370,6 @@ insert into public.study_buddy_posts (school_id, author_id, subject, note, creat
    'Preparing for the math olympiad. Who''s in?', now() - interval '3 days');
 
 -- ---------------------------------------------------------------------------
--- Marketplace
--- ---------------------------------------------------------------------------
-insert into public.listings (id, school_id, seller_id, title, description, category, kind, price, condition, created_at) values
-  ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-000000001003',
-   'Grade 12 physics book + solved exams', 'Clean copy, a few notes in pencil. Includes 5 years of solved Tawjihi exams.', 'books', 'sell', 25, 'good', now() - interval '2 days'),
-  ('00000000-0000-0000-0000-00000000f002', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a4',
-   'Football boots, size 42', 'Worn one season. Great grip on the school field.', 'sports', 'sell', 60, 'used', now() - interval '1 day'),
-  ('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-000000001008',
-   'Scientific calculator (Casio fx-991)', 'Works perfectly, new batteries.', 'electronics', 'sell', 40, 'like_new', now() - interval '4 days'),
-  ('00000000-0000-0000-0000-00000000f004', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-00000000100c',
-   'School uniform shirts (2), size M', 'Too small for me now. Free to anyone who needs them.', 'uniform', 'free', null, 'good', now() - interval '6 hours'),
-  ('00000000-0000-0000-0000-00000000f005', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-000000001003',
-   'Swap: watercolour set for sketchbooks', 'I have a 24-colour watercolour set and would love some sketchbooks.', 'art', 'swap', null, 'like_new', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-00000000f006', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-000000001012',
-   'Oud for beginners', 'Small oud, good for learning. Case included.', 'music', 'sell', 300, 'good', now() - interval '8 days'),
-  ('00000000-0000-0000-0000-00000000f007', '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-000000001016',
-   'Arabic novels bundle', 'Five novels including "Returning to Haifa".', 'books', 'sell', 30, 'good', now() - interval '10 days');
-update public.listings set status = 'reserved' where id = '00000000-0000-0000-0000-00000000f003';
-update public.listings set status = 'sold' where id = '00000000-0000-0000-0000-00000000f007';
-
--- ---------------------------------------------------------------------------
 -- Weekly challenges (this week's and last week's)
 -- ---------------------------------------------------------------------------
 insert into public.challenges (id, school_id, title, description, emoji, points, starts_at, ends_at, created_by, created_at, status) values

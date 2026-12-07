@@ -7,7 +7,7 @@ import { closePoll, editContent, hideContent, purgeContent } from "@/app/actions
 import type { ActionResult } from "@/lib/errors";
 import type { ContentKind } from "@/lib/content-powers";
 
-const TITLE_LABEL: Partial<Record<ContentKind, string>> = { listing: "Title", group: "Name", club: "Name", event: "Title", poll: "Question", challenge: "Title", volunteering: "Title", announcement: "Title", council: "Title" };
+const TITLE_LABEL: Partial<Record<ContentKind, string>> = { group: "Name", club: "Name", event: "Title", poll: "Question", challenge: "Title", volunteering: "Title", announcement: "Title", council: "Title" };
 
 type Props = {
   kind: ContentKind;
@@ -32,7 +32,7 @@ function useDone(state: ActionResult, to?: string) {
   }, [state, to, router]);
 }
 
-// Inline staff controls on the page where something lives, so nobody has to leave Marketplace, the Library, the community or
+// Inline staff controls on the page where something lives, so nobody has to leave the Library, the community or
 // School Life to look after it. Hide keeps the item and can be undone from Admin > Content > Recently removed.
 export function AdminControls({ kind, id, title, detail, canHide, canEdit, canDelete, next, compact, closable }: Props) {
   const [edited, edit] = useActionState(editContent, null);

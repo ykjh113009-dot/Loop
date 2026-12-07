@@ -19,9 +19,9 @@ const TREE = {
   Community: ['Clubs', 'Groups', 'Chats', 'Polls', 'Saved'],
   'School Life': ['Calendar & Events', 'Activities & Challenges', 'Houses', 'Leaderboards', 'Student Council', 'Volunteering', 'Loop Passport', 'Campus Map & Directory'],
   'Learning Hub': ['Academic Library', 'Tutors Directory'],
-  Marketplace: ['Student Marketplace', 'Reward Shop', 'Top 10 Prizes'],
+  Rewards: ['Reward Shop', 'Top 10 Prizes'],
 };
-const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-life', 'Learning Hub': '/learning-hub', Marketplace: '/marketplace' };
+const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-life', 'Learning Hub': '/learning-hub', Rewards: '/shop' };
 
 (async () => {
   const browser = await chromium.launch();
@@ -54,7 +54,7 @@ const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-li
   check('Active page is highlighted inside its open category (Groups)', act.some(x => x.includes('Groups')) && (await p.locator('[data-sidebar-root]').innerText()).includes('Saved'), act.join('|'));
   await p.goto(BASE + '/shop?view=top10', { waitUntil: 'networkidle' });
   const act2 = await p.locator('[data-sidebar-root] a[aria-current=page]').allInnerTexts();
-  check('Top 10 Prizes lives inside Marketplace and is the active item there', act2.length === 1 && act2[0].includes('Top 10 Prizes'), act2.join('|'));
+  check('Top 10 Prizes lives inside Rewards and is the active item there', act2.length === 1 && act2[0].includes('Top 10 Prizes'), act2.join('|'));
 
   // expand / collapse category
   await p.goto(BASE + '/home', { waitUntil: 'networkidle' });
@@ -83,9 +83,10 @@ const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-li
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`${cat} landing page has its banner and fits the screen`, hasBanner && over <= 0, `over=${over}`);
   }
-  const mk = await body((await (async () => { await p.goto(BASE + '/marketplace', { waitUntil: 'networkidle' }); return p; })()));
-  const mkMain = (await p.locator('[data-market-page]').innerText()).replace(/\s+/g, ' ');
-  check('The Marketplace page is the student market, with Buy, Sell and Swap and no prizes', /Buy, Sell, and Swap with ease/.test(mk) && /\bBuy\b/.test(mkMain) && /\bSell\b/.test(mkMain) && /\bSwap\b/.test(mkMain) && !/Top 10|Rewards to redeem|Your Points/.test(mkMain));
+  // The Marketplace is gone from Loop: old links land on the Reward Shop and no menu mentions it.
+  await p.goto(BASE + '/marketplace', { waitUntil: 'networkidle' });
+  const gone = await p.locator('body').innerText();
+  check('The old Marketplace address opens the Reward Shop and no Marketplace is left', /\/shop/.test(p.url()) && !/Marketplace|Buy, Sell|Student Market/i.test(gone), p.url());
 
   // Community opens on Clubs; the feed lives on Home
   await p.goto(BASE + '/home', { waitUntil: 'networkidle' });
@@ -138,7 +139,7 @@ const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-li
     const pg = m.p;
     check(`Phone ${w}px: the sidebar is hidden`, (await pg.locator('[data-sidebar-root]').evaluate(e => getComputedStyle(e).display)) === 'none');
     const tabs = await pg.locator('[data-bottom-tabs] a').allInnerTexts();
-    check(`Phone ${w}px: bottom tabs are the five categories`, JSON.stringify(tabs.map(x => x.trim())) === JSON.stringify(['Home', 'Community', 'School', 'Learn', 'Market']), tabs.join(','));
+    check(`Phone ${w}px: bottom tabs are the five categories`, JSON.stringify(tabs.map(x => x.trim())) === JSON.stringify(['Home', 'Community', 'School', 'Learn', 'Rewards']), tabs.join(','));
     await pg.locator('[data-open-menu]').click(); await pg.waitForTimeout(300);
     const dr = pg.locator('[data-drawer]');
     check(`Phone ${w}px: the menu opens as a drawer with all five categories`, await dr.isVisible() && (await dr.locator('[data-nav-category]').count()) === 5);
@@ -150,7 +151,7 @@ const LANDING = { Home: '/home', Community: '/clubs', 'School Life': '/school-li
     await dr.locator('[data-nav-category="community"] button').click(); await pg.waitForTimeout(200);
     await dr.locator('a[href="/groups"]').click(); await pg.waitForURL('**/groups'); await pg.waitForTimeout(500);
     check(`Phone ${w}px: choosing a page closes the drawer`, !(await dr.isVisible().catch(() => false)));
-    for (const r of ['/home', '/clubs', '/school-life', '/learning-hub', '/marketplace', '/houses', '/passport', '/groups', '/clubs', '/tutors', '/academic-resources', '/academic-resources?view=top', '/market', '/more']) {
+    for (const r of ['/home', '/clubs', '/school-life', '/learning-hub', '/shop', '/houses', '/passport', '/groups', '/clubs', '/tutors', '/academic-resources', '/academic-resources?view=top', '/more']) {
       await pg.goto(BASE + r, { waitUntil: 'networkidle' });
       const over = await pg.evaluate((w) => Math.max(document.documentElement.scrollWidth, innerWidth) - w, w);
       if (over > 0) check(`Phone ${w}px ${r}: no sideways scroll`, false, 'over=' + over);

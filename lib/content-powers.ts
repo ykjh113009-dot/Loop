@@ -1,12 +1,12 @@
 import type { Me } from "@/lib/auth";
 
 // What the signed-in person may do to one piece of content. Only used to decide which buttons to show: the database checks
-// every action again (moderators: posts, comments, listings, group-chat messages; admins: everything; only a platform owner
+// every action again (moderators: posts, comments, group-chat messages; admins: everything; only a platform owner
 // deletes without hiding first; only a Super Admin deletes at all).
-export type ContentKind = "post" | "comment" | "message" | "listing" | "club" | "group" | "event" | "poll" | "resource" | "challenge" | "volunteering" | "announcement" | "council";
+export type ContentKind = "post" | "comment" | "message" | "club" | "group" | "event" | "poll" | "resource" | "challenge" | "volunteering" | "announcement" | "council";
 // Kinds with no hidden state: they are edited, closed or deleted (a Super Admin, with a reason), never hidden.
 const NO_HIDE: ContentKind[] = ["poll", "announcement", "council"];
-const STAFF_KINDS: ContentKind[] = ["post", "comment", "message", "listing"];
+const STAFF_KINDS: ContentKind[] = ["post", "comment", "message"];
 
 export function contentPowers(me: Me, kind: ContentKind) {
   return {

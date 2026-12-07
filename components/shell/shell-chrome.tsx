@@ -9,7 +9,7 @@ import type { Badges } from "@/lib/badges";
 import { makeT, type Locale } from "@/lib/i18n";
 
 // The five categories as phone tabs (short names).
-const TAB_LABEL: Record<string, string> = { home: "Home", community: "Community", "school-life": "School", "learning-hub": "Learn", marketplace: "Market" };
+const TAB_LABEL: Record<string, string> = { home: "Home", community: "Community", "school-life": "School", "learning-hub": "Learn", rewards: "Rewards" };
 
 function Count({ n }: { n: number }) {
   if (n <= 0) return null;

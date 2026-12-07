@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays, Megaphone, Store, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, Gift, Megaphone, type LucideIcon } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 
 const CARDS: { href: string; title: string; text: string; action: string; Icon: LucideIcon }[] = [
   { href: "/academic-resources", title: "Academic Library", text: "Study resources for all subjects", action: "Explore", Icon: BookOpen },
   { href: "/events", title: "Events", text: "Discover upcoming events", action: "View Events", Icon: CalendarDays },
   { href: "/announcements", title: "Announcements", text: "Stay updated with important news", action: "Read All", Icon: Megaphone },
-  { href: "/marketplace", title: "Marketplace", text: "Buy, sell and explore", action: "Visit Shop", Icon: Store },
+  { href: "/shop?view=top10", title: "Top 10 Prizes", text: "Climb the leaderboard and win a prize", action: "See Prizes", Icon: Gift },
 ];
 
 // Four doors to the rest of Loop, at the bottom of Home.

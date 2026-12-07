@@ -35,7 +35,7 @@
 | Club posts | 20 per hour |
 | Messages | 40 per minute |
 | New clubs | 3 per day |
-| New events, listings, suggestions | 10 per day |
+| New events, suggestions | 10 per day |
 | Reports | 20 per hour |
 | Tawjihi questions / answers | 10 / 30 per hour |
 | Admin applications | 3 per 30 days |

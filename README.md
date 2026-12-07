@@ -27,7 +27,6 @@ All of these are on the **More** page (grid icon at the top).
 |---|---|
 | Peer tutors: students list subjects they can help with; others ask, the tutor accepts and a chat opens to plan a meeting at school; the tutor gets points when it's done | `/tutors` |
 | Study buddies: "looking for someone to study physics with" posts | `/tutors?tab=buddies` |
-| Buy / sell / swap / give away, with photos and prices in ₪. No online payments, meet at school. Report button and bad-word filter on every listing | `/market` |
 | Weekly challenges created by moderators; students send what they did (with an optional photo), a moderator approves, the student's grade gets points | `/challenges` |
 | Points and badges. Points are **private to each student**; badges show on profiles | `/points` |
 | Class vs class leaderboard: grades ranked by average points per student (this week / all time). Individual students are never ranked | `/leaderboard` |
@@ -146,7 +145,6 @@ npm run lint
 | Suspension | As Omar, suspend someone from a report. They see a red banner and can't post, chat or RSVP. |
 | Admin | Rania → chart icon: Students (filters, change grade/role, remove), Announcements, Settings (grades, email list, blocked words). |
 | Tutoring | As Maya: More → Tutors → Ask for help (Omar). As Omar: Requests → Accept & chat. As Maya: "We met — it helped!" Omar gets 15 points. |
-| Marketplace | As Maya: More → Buy, sell & swap → Post an item. Put a bad word in the title: it's hidden until a moderator checks it. |
 | Weekly challenge | As Maya: More → Weekly challenge → "I did it!". As Omar: Moderation → Approvals → Approve. Grade 9 goes up on the leaderboard. |
 | Volunteering | As Maya: log hours. As Omar: approve them in Approvals. As Maya: Get my certificate → Download as PDF. |
 | Polls | As Maya: vote in the open poll; the results appear after you vote. As Rania: Polls → New poll. |
@@ -163,7 +161,7 @@ app/                     every page of the website
   (main)/                pages for signed-in students (menu bar at the bottom)
     home/ clubs/ events/ messages/ notifications/ people/ profile/
     more/                hub for the Phase 2 features
-    tutors/ market/ challenges/ points/ leaderboard/ polls/
+    tutors/ challenges/ points/ leaderboard/ polls/
     volunteering/ tawjihi/ council/ suggestions/ counselor/
     moderation/          report queue, approvals, history (moderators + admins)
     admin/               dashboard, students, announcements, settings (admins)

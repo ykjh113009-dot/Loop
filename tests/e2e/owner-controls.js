@@ -22,7 +22,7 @@ const open = async (p, kind) => { await manage(p, kind).locator('summary').click
 
   // A student never sees the controls.
   const s = await signIn(b, 'demo.layla@pioneers.edu.ps');
-  for (const u of ['/announcements', '/polls', '/market', '/home']) { await s.p.goto(BASE + u, { waitUntil: 'networkidle' }); if ((await s.p.locator('[data-admin-controls]').count()) > 0) check('A student sees no Manage button on ' + u, false); }
+  for (const u of ['/announcements', '/polls', '/shop', '/home']) { await s.p.goto(BASE + u, { waitUntil: 'networkidle' }); if ((await s.p.locator('[data-admin-controls]').count()) > 0) check('A student sees no Manage button on ' + u, false); }
   check('A student sees no Manage buttons anywhere', true);
   await s.ctx.close();
 
@@ -38,17 +38,17 @@ const open = async (p, kind) => { await manage(p, kind).locator('summary').click
   const a = await signIn(b, 'demo.rania@pioneers.edu.ps');
   const p = a.p;
 
-  // Marketplace: hide a listing from its own page.
-  const listing = sql("select id from listings where status = 'active' order by created_at limit 1");
-  const lt = sql(`select title from listings where id = '${listing}'`);
-  await p.goto(BASE + '/market/' + listing, { waitUntil: 'networkidle' });
-  let box = await open(p, 'listing');
-  check('The platform owner sees Edit, Hide and Delete on a listing', (await box.getByRole('button', { name: /Save changes|^Hide$|Delete for good/ }).count()) === 3);
+  // School Life: hide a challenge from its own page.
+  const listing = sql("select id from challenges where status = 'approved' order by created_at limit 1");
+  const lt = sql(`select title from challenges where id = '${listing}'`);
+  await p.goto(BASE + '/challenges/' + listing, { waitUntil: 'networkidle' });
+  let box = await open(p, 'challenge');
+  check('The platform owner sees Edit, Hide and Delete on a challenge', (await box.getByRole('button', { name: /Save changes|^Hide$|Delete for good/ }).count()) === 3);
   await box.getByLabel('Reason for hiding').fill('Not allowed on Loop');
   await box.getByRole('button', { name: 'Hide', exact: true }).click();
-  await p.waitForURL(/\/market(\?|$)/, { timeout: 15000 });
-  check('Hiding a listing from its page removes it and returns to the Marketplace', sql(`select status from listings where id = '${listing}'`) === 'removed' && !(await p.locator('body').innerText()).includes(lt));
-  check('It is recorded and can be restored from Recently removed', Number(sql(`select count(*) from admin_hidden where kind = 'listing' and id = '${listing}'`)) === 1);
+  await p.waitForURL(/\/challenges(\?|$)/, { timeout: 15000 });
+  check('Hiding a challenge from its page cancels it and returns to Challenges', sql(`select status from challenges where id = '${listing}'`) === 'cancelled');
+  check('It is recorded and can be restored from Recently removed', Number(sql(`select count(*) from admin_hidden where kind = 'challenge' and id = '${listing}'`)) === 1);
 
   // Library: hide a resource.
   sql("insert into library_resources (school_id, source, subject_id, title, type, link_url, published_at, visibility) select s.school_id, 'official', s.id, 'Owner test notes', 'pdf_notes', 'https://example.com/notes', now(), 'visible' from study_categories s limit 1");

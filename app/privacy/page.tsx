@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <li>Your grade, the avatar you picked, your short bio and interests.</li>
         <li>Clubs you join, events you RSVP to, and what you post and send.</li>
         <li>Reports you send, and moderation actions.</li>
-        <li>Tutoring requests, marketplace listings, Tawjihi questions and answers, suggestions, challenge entries and volunteering hours.</li>
+        <li>Tutoring requests, Tawjihi questions and answers, suggestions, challenge entries and volunteering hours.</li>
         <li>Your points and badges, and which polls and elections you voted in (but other people can&apos;t see what you chose).</li>
         <li>Messages you send to the school counselor.</li>
       </ul>

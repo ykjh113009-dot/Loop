@@ -30,7 +30,6 @@ const TARGETS: Record<string, string> = {
   profile: "Profile",
   club: "Club",
   event: "Event",
-  listing: "Listing",
   question: "Question",
   answer: "Answer",
   comment: "Comment",

@@ -1,11 +1,11 @@
 import {
   Award, BarChart3, Bookmark, BookMarked, BookOpen, Bell, CalendarDays, Castle, ChevronDown, Crown, Gift, Globe, GraduationCap, Heart, HeartHandshake, House, IdCard,
-  Landmark, LayoutGrid, Library, Lock, MapPin, Medal, MessageCircle, Newspaper, Repeat, Search, Settings, Star, Store, Tent, Trophy, UserRound,
+  Landmark, LayoutGrid, Library, Lock, MapPin, Medal, MessageCircle, Newspaper, Repeat, Search, Settings, Star, Tent, Trophy, UserRound,
   UserRoundCheck, Users, UsersRound, type LucideProps,
 } from "lucide-react";
 
 const ICONS = {
-  home: House, users: Users, calendar: CalendarDays, book: BookOpen, store: Store, chat: MessageCircle, groups: UsersRound, heart: Heart,
+  home: House, users: Users, calendar: CalendarDays, book: BookOpen, chat: MessageCircle, groups: UsersRound, heart: Heart,
   trophy: Trophy, gift: Gift, graduation: GraduationCap, star: Star, feed: LayoutGrid, clubs: Tent, profile: UserRound, exchange: Repeat,
   magazine: Newspaper, yearbook: BookMarked, houses: Castle, council: Landmark, passport: IdCard, map: MapPin, library: Library,
   tutors: UserRoundCheck, mentor: HeartHandshake, globe: Globe, crown: Crown, medal: Medal, award: Award, lock: Lock, settings: Settings,

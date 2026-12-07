@@ -17,7 +17,7 @@ const text = async (p) => (await p.locator('body').innerText()).replace(/\s+/g, 
   // ---------- 1. signed-out visitors cannot open private pages
   {
     const ctx = await browser.newContext(); const p = await ctx.newPage();
-    const priv = ['/home', '/clubs', '/events', '/messages', '/notifications', '/people', '/points', '/market', '/admin', '/profile/edit', '/welcome'];
+    const priv = ['/home', '/clubs', '/events', '/messages', '/notifications', '/people', '/points', '/shop', '/admin', '/profile/edit', '/welcome'];
     const bad = [];
     for (const r of priv) { await p.goto(BASE + r, { waitUntil: 'networkidle' }); if (!p.url().includes('/login')) bad.push(r + ' -> ' + p.url()); }
     check('Signed-out visitors are sent to /login from ' + priv.length + ' private pages', bad.length === 0, bad.join(', '));
@@ -53,7 +53,7 @@ const text = async (p) => (await p.locator('body').innerText()).replace(/\s+/g, 
 
   // ---------- 3. demo account login, persistence, existing features, logout
   for (const [who, email, routes] of [
-    ['student Layla', 'demo.layla@pioneers.edu.ps', ['/home', '/clubs', '/events', '/messages', '/notifications', '/people', '/points', '/leaderboard', '/challenges', '/polls', '/volunteering', '/tutors', '/market', '/council', '/suggestions', '/counselor', '/more']],
+    ['student Layla', 'demo.layla@pioneers.edu.ps', ['/home', '/clubs', '/events', '/messages', '/notifications', '/people', '/points', '/leaderboard', '/challenges', '/polls', '/volunteering', '/tutors', '/council', '/suggestions', '/counselor', '/more']],
     ['admin Rania', 'demo.rania@pioneers.edu.ps', ['/home', '/admin', '/admin/students', '/admin/announcements', '/admin/settings', '/moderation']],
   ]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();

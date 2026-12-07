@@ -29,7 +29,6 @@ One central system. Everything that earns, spends, levels up or unlocks goes thr
 
 ## Not built yet (a prerequisite is missing)
 - **Event attendance (+10 verified):** events only have RSVPs; there is no check-in. Needs an attendance feature.
-- **Marketplace:** listings go live without approval and there is no verified-transaction flow, so a listing/transaction reward would be easy to farm. Needs listing approval and a confirmed-sale flow first.
 - **Saving an opportunity, opportunity milestones, preparation activities:** opportunities cannot be saved yet.
 - **Verified tutoring sessions:** only "completed" exists; a two-sided confirmation would make it reliable.
 - **Chat peer-help, helpful-contribution recognition, "help implement an idea", photos/creative/contributor achievements, Community Organizer, Marketplace achievements, All-Rounder:** depend on the items above or on a recognition flow.

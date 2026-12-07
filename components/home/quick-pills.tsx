@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy, BookOpen, CalendarDays, Store, Megaphone } from "lucide-react";
+import { Trophy, BookOpen, CalendarDays, Gift, Megaphone } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 
 const PILLS = [
@@ -7,7 +7,7 @@ const PILLS = [
   { href: "/academic-resources", label: "Library", Icon: BookOpen },
   { href: "/events", label: "Events", Icon: CalendarDays },
   { href: "/announcements", label: "Announcements", Icon: Megaphone },
-  { href: "/marketplace", label: "Marketplace", Icon: Store },
+  { href: "/shop?view=top10", label: "Top 10 Prizes", Icon: Gift },
 ];
 
 export async function QuickPills() {

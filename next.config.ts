@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/", destination: "/home", permanent: false },
+      // The Marketplace was removed from Loop. Old links and old notifications land on the Reward Shop.
+      { source: "/market/:path*", destination: "/shop", permanent: false },
+      { source: "/marketplace", destination: "/shop", permanent: false },
       // Postponed features (see app/(main)/_postponed/README.md): old links go to the Learning Hub.
       { source: "/opportunities/:path*", destination: "/learning-hub", permanent: false },
       { source: "/mentorship", destination: "/learning-hub", permanent: false },

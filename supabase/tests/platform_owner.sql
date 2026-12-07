@@ -54,13 +54,13 @@ reset role;
 select tests.login(:owner);
 select tests.ok(public.is_platform_owner() and public.is_super_admin() and public.is_owner(), 'the platform owner has every role and the Owner powers');
 -- delete for good without hiding first
-create temporary table t_ids as select (select id from public.listings order by created_at limit 1) as listing,
+create temporary table t_ids as select (select id from public.challenges order by created_at limit 1) as item,
   (select id from public.posts order by created_at limit 1) as post;
 grant select on t_ids to authenticated;
-select public.admin_purge_content('listing', (select listing from t_ids), 'Platform clean-up');
+select public.admin_purge_content('challenge', (select item from t_ids), 'Platform clean-up');
 reset role;
-select tests.ok(not exists (select 1 from public.listings where id = (select listing from t_ids)), 'the platform owner deletes content for good without hiding it first');
-select tests.ok((select count(*) from public.moderation_log where action = 'purge_listing' and details like '%Platform clean-up%') = 1, 'and it is recorded');
+select tests.ok(not exists (select 1 from public.challenges where id = (select item from t_ids)), 'the platform owner deletes content for good without hiding it first');
+select tests.ok((select count(*) from public.moderation_log where action = 'purge_challenge' and details like '%Platform clean-up%') = 1, 'and it is recorded');
 
 -- The school Owner still has to hide first.
 select tests.login(:rania);

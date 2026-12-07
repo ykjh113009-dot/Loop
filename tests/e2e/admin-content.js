@@ -33,15 +33,15 @@ const tab = (p, name) => p.getByRole('navigation', { name: 'Kinds of content' })
   await mo.ctx.close();
 
   // The Super Admin: hide, find it under Recently removed, restore, hide again, delete for good with confirmation.
-  const listing = sql("select id from listings order by created_at limit 1");
-  const title = sql(`select title from listings where id = '${listing}'`);
-  const owner = sql(`select seller_id from listings where id = '${listing}'`);
+  const listing = sql("select id from challenges where status = 'approved' order by created_at limit 1");
+  const title = sql(`select title from challenges where id = '${listing}'`);
+  const owner = sql(`select created_by from challenges where id = '${listing}'`);
   const a = await signIn(b, 'demo.rania@pioneers.edu.ps');
   const p = a.p;
   await p.goto(BASE + '/admin/content', { waitUntil: 'networkidle' });
   check('Admin menu has the Content tab', (await p.locator('a[href="/admin/content"]').count()) > 0);
   check('Everything lists several kinds', (await p.locator('[data-content-row]').evaluateAll((r) => new Set(r.map((x) => x.getAttribute('data-content-row'))).size)) >= 2);
-  for (const [name, kind] of [['Clubs', 'club'], ['Marketplace', 'listing'], ['Events', 'event'], ['Polls', 'poll'], ['Posts', 'post'], ['Group chats', 'message']]) {
+  for (const [name, kind] of [['Clubs', 'club'], ['Challenges', 'challenge'], ['Events', 'event'], ['Polls', 'poll'], ['Posts', 'post'], ['Group chats', 'message']]) {
     await tab(p, name).click();
     await p.waitForURL(new RegExp(`kind=${kind}`));
     await p.waitForSelector(`[data-content-row="${kind}"]`);
@@ -50,42 +50,42 @@ const tab = (p, name) => p.getByRole('navigation', { name: 'Kinds of content' })
   }
   check('Private one-to-one messages are not in the group chat list', Number(sql("select count(*) from messages m join conversations c on c.id = m.conversation_id where c.kind = 'direct'")) > 0 && !(await p.locator('body').innerText()).includes(sql("select body from messages m join conversations c on c.id = m.conversation_id where c.kind = 'direct' and m.body <> '' limit 1")));
 
-  await p.goto(BASE + '/admin/content?kind=listing', { waitUntil: 'networkidle' });
-  let row = p.locator('[data-content-row=listing]', { hasText: title }).first();
+  await p.goto(BASE + '/admin/content?kind=challenge', { waitUntil: 'networkidle' });
+  let row = p.locator('[data-content-row=challenge]', { hasText: title }).first();
   await row.locator('summary', { hasText: 'Hide…' }).click();
   await row.getByLabel('Reason for hiding').fill('Selling things that are not allowed');
   await row.getByRole('button', { name: 'Hide', exact: true }).click();
   await p.waitForFunction((t) => !document.body.innerText.includes(t), title, { timeout: 15000 }).catch(() => {});
-  check('Hiding keeps the listing in the database as removed', sql(`select status from listings where id = '${listing}'`) === 'removed');
+  check('Hiding keeps the challenge in the database as cancelled', sql(`select status from challenges where id = '${listing}'`) === 'cancelled');
   check('The seller is told why', Number(sql(`select count(*) from notifications where recipient_id = '${owner}' and kind = 'removed' and body like '%not allowed%'`)) === 1);
-  check('The hiding is in the activity log', Number(sql(`select count(*) from moderation_log where action = 'hide_listing' and target_id = '${listing}'`)) === 1);
-  await p.goto(BASE + '/admin/content?kind=listing&view=removed', { waitUntil: 'networkidle' });
-  row = p.locator('[data-content-row=listing]', { hasText: title }).first();
+  check('The hiding is in the activity log', Number(sql(`select count(*) from moderation_log where action = 'hide_challenge' and target_id = '${listing}'`)) === 1);
+  await p.goto(BASE + '/admin/content?kind=challenge&view=removed', { waitUntil: 'networkidle' });
+  row = p.locator('[data-content-row=challenge]', { hasText: title }).first();
   check('It shows under Recently removed with who and why', /Hidden by .* not allowed/.test(await row.innerText()));
   await row.getByRole('button', { name: 'Restore' }).click();
   await p.waitForFunction((t) => !document.body.innerText.includes(t), title, { timeout: 15000 }).catch(() => {});
-  check('Restore puts the listing back as it was', ['active', 'reserved', 'sold'].includes(sql(`select status from listings where id = '${listing}'`)));
-  // Delete for good needs the listing hidden, a reason and the word DELETE
-  await p.goto(BASE + '/admin/content?kind=listing', { waitUntil: 'networkidle' });
-  row = p.locator('[data-content-row=listing]', { hasText: title }).first();
-  check('A visible listing has no Delete for good button', (await row.locator('summary', { hasText: 'Delete for good…' }).count()) === 0);
+  check('Restore puts the challenge back as it was', ['approved'].includes(sql(`select status from challenges where id = '${listing}'`)));
+  // Delete for good needs the challenge hidden, a reason and the word DELETE
+  await p.goto(BASE + '/admin/content?kind=challenge', { waitUntil: 'networkidle' });
+  row = p.locator('[data-content-row=challenge]', { hasText: title }).first();
+  check('A visible challenge has no Delete for good button', (await row.locator('summary', { hasText: 'Delete for good…' }).count()) === 0);
   await row.locator('summary', { hasText: 'Hide…' }).click();
-  await row.getByLabel('Reason for hiding').fill('Fake listing');
+  await row.getByLabel('Reason for hiding').fill('Fake challenge');
   await row.getByRole('button', { name: 'Hide', exact: true }).click();
   await p.waitForFunction((t) => !document.body.innerText.includes(t), title, { timeout: 15000 }).catch(() => {});
-  await p.goto(BASE + '/admin/content?kind=listing&view=removed', { waitUntil: 'networkidle' });
-  row = p.locator('[data-content-row=listing]', { hasText: title }).first();
+  await p.goto(BASE + '/admin/content?kind=challenge&view=removed', { waitUntil: 'networkidle' });
+  row = p.locator('[data-content-row=challenge]', { hasText: title }).first();
   await row.locator('summary', { hasText: 'Delete for good…' }).click();
   await row.getByLabel('Reason for deleting').fill('Confirmed fake');
   await row.getByLabel('Type DELETE to confirm').fill('delete');
   await row.getByRole('button', { name: 'Delete for good' }).click();
   await p.waitForTimeout(800);
-  check('Without typing DELETE nothing is deleted', sql(`select count(*) from listings where id = '${listing}'`) === '1');
+  check('Without typing DELETE nothing is deleted', sql(`select count(*) from challenges where id = '${listing}'`) === '1');
   await row.getByLabel('Type DELETE to confirm').fill('DELETE');
   await row.getByRole('button', { name: 'Delete for good' }).click();
   await p.waitForFunction((t) => !document.body.innerText.includes(t), title, { timeout: 15000 }).catch(() => {});
-  check('Typing DELETE removes it for good', sql(`select count(*) from listings where id = '${listing}'`) === '0');
-  check('A copy of the record is kept in the activity log', Number(sql(`select count(*) from moderation_log where action = 'purge_listing' and details like '%Confirmed fake%copy:%'`)) === 1);
+  check('Typing DELETE removes it for good', sql(`select count(*) from challenges where id = '${listing}'`) === '0');
+  check('A copy of the record is kept in the activity log', Number(sql(`select count(*) from moderation_log where action = 'purge_challenge' and details like '%Confirmed fake%copy:%'`)) === 1);
 
   // Edit and close a poll
   await p.goto(BASE + '/admin/content?kind=club', { waitUntil: 'networkidle' });

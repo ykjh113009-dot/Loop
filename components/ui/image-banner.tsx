@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { BookOpen, CalendarDays, Gift, Home, Megaphone, MessageCircle, ShoppingCart, Ticket, Trophy, User, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Gift, Home, Megaphone, MessageCircle, Ticket, Trophy, User, Users } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 
 // The page banners: a sharp icon tile, title and subtitle on soft green, like the Academic Library banner.
 const ICONS = {
-  dashboard: Home, community: Users, clubs: Users, market: ShoppingCart, calendar: CalendarDays, events: Ticket,
+  dashboard: Home, community: Users, clubs: Users, calendar: CalendarDays, events: Ticket,
   leaderboards: Trophy, "learning-hub": BookOpen, chat: MessageCircle, announcements: Megaphone, rewards: Gift, profile: User,
 };
 export type BannerName = keyof typeof ICONS;
