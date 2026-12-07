@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { signLooped } from "@/lib/images";
 import { formatDateTime, formatShortDate, timeAgo } from "@/lib/time";
 import { moderateReport, reviewClub, reviewEvent, reviewHours, suspendStudent } from "@/app/actions/moderation";
 import { ActionForm } from "@/components/action-form";
@@ -35,6 +36,7 @@ const TARGETS: Record<string, string> = {
   comment: "Comment",
   group: "Group",
   challenge: "Challenge",
+  looped_post: "Looped post",
 };
 // A report about a kind this page has no label for must never break the page.
 const targetLabel = (t: string) => TARGETS[t] ?? t.charAt(0).toUpperCase() + t.slice(1);
@@ -74,6 +76,15 @@ async function Reports() {
   );
   if (sorted.length === 0) return <Empty emoji="✅" title="No open reports">Everything has been reviewed. Nice work!</Empty>;
 
+  // Reported Loops show their photo, so a moderator can judge the picture and not only the caption.
+  const loopIds = sorted.filter((g) => g[0].target_type === "looped_post").map((g) => g[0].target_id);
+  const loopPhotos = new Map<string, string>();
+  if (loopIds.length) {
+    const { data: posts } = await supabase.from("looped_posts" as never).select("id, image_path").in("id", loopIds) as unknown as { data: { id: string; image_path: string }[] | null };
+    const urls = await signLooped(supabase, (posts ?? []).map((p) => p.image_path));
+    for (const p of posts ?? []) { const u = urls.get(p.image_path); if (u) loopPhotos.set(p.id, u); }
+  }
+
   return (
     <div className="space-y-3">
       {sorted.map((group) => {
@@ -103,6 +114,10 @@ async function Reports() {
                   <span className="chip bg-red-50 text-red-700">Suspended</span>
                 )}
               </Link>
+            )}
+            {loopPhotos.get(first.target_id) && (
+              // eslint-disable-next-line @next/next/no-img-element -- private signed URL
+              <img src={loopPhotos.get(first.target_id)} alt="Reported Loop" className="max-h-80 rounded-xl object-contain" />
             )}
             <blockquote className="rounded-xl bg-black/[0.04] px-3 py-2 text-sm whitespace-pre-wrap">{first.snapshot || "(empty)"}</blockquote>
 

@@ -14,7 +14,7 @@ const REASONS = [
   { value: "other", label: "Something else" },
 ];
 
-const NAMES = { post: "post", message: "message", profile: "student", club: "club", event: "event", question: "question", answer: "answer", comment: "comment", group: "group", challenge: "challenge" };
+const NAMES = { post: "post", message: "message", profile: "student", club: "club", event: "event", question: "question", answer: "answer", comment: "comment", group: "group", challenge: "challenge", looped_post: "Loop" };
 
 // The "Report" button that appears on every post, message, profile, club and event.
 export function ReportButton({
