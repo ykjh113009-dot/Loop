@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireMe } from "@/lib/auth";
 import { friendlyError, type ActionResult } from "@/lib/errors";
 import { dispatchPush } from "@/lib/push";
+import { settingsTable } from "@/lib/school-settings";
+import { BUILT } from "@/lib/nav-flags";
 
 async function done(error: { message?: string; code?: string } | null, message?: string): Promise<ActionResult> {
   if (error) return { error: friendlyError(error) };
@@ -192,4 +194,36 @@ export async function resetAccountMfa(_: ActionResult, formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("reset_account_mfa", { p_user: String(formData.get("profileId")) });
   return done(error, "Two-step sign-in was reset. They can set it up again.");
+}
+
+// School Life switches: houses on or off, the Looped window, the timezone, and one switch per new feature.
+export async function updateSchoolLife(_: ActionResult, formData: FormData): Promise<ActionResult> {
+  const me = await requireMe("super");
+  const time = (name: string) => {
+    const v = String(formData.get(name) ?? "");
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? `${v}:00` : null;
+  };
+  const start = time("looped_window_start");
+  const end = time("looped_window_end");
+  if (!start || !end) return { error: "Choose a start and an end time." };
+  if (start >= end) return { error: "The window must start before it ends." };
+  const timezone = String(formData.get("timezone") ?? "").trim();
+  if (!timezone) return { error: "Enter a timezone, like Asia/Hebron." };
+  // Only features that are built can be switched on; the others stay off.
+  const on = (name: string, built: boolean) => built && formData.get(name) === "on";
+  const supabase = await createClient();
+  const { error } = await settingsTable(supabase)
+    .update({
+      houses_enabled: formData.get("houses_enabled") === "on",
+      timezone,
+      looped_window_start: start,
+      looped_window_end: end,
+      looped_enabled: on("looped_enabled", BUILT.looped),
+      newspaper_enabled: on("newspaper_enabled", BUILT.newspaper),
+      wrapped_enabled: on("wrapped_enabled", BUILT.wrapped),
+      yearbook_enabled: on("yearbook_enabled", BUILT.yearbook),
+    })
+    .eq("school_id", me.school_id);
+  if (error && /timezone/i.test(error.message ?? "")) return { error: "That timezone is not recognised. Use a name like Asia/Hebron." };
+  return done(error, "School Life settings saved.");
 }

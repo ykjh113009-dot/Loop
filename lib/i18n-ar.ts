@@ -965,6 +965,12 @@ export const AR: Record<string, string> = {
   "Loop Magazine": "مجلة لوب",
   "Digital Yearbook": "الكتاب السنوي الرقمي",
   "Calendar & Events": "التقويم والفعاليات",
+  // School Life (new items; each shows only when the school switches it on)
+  "Looped": "لوبد", "Newspaper": "الصحيفة", "Yearbook": "الكتاب السنوي", "Wrapped": "حصاد العام",
+  "One photo a day with your school.": "صورة واحدة كل يوم مع مدرستك.",
+  "News and stories from your school.": "أخبار وقصص من مدرستك.",
+  "Pages, notes and memories of the year.": "صفحات وملاحظات وذكريات العام.",
+  "Your year in Loop, just for you.": "عامك في لوب، لك وحدك.",
   "Activities & Challenges": "الأنشطة والتحديات",
   "Campus Map & Directory": "خريطة الحرم والدليل",
   "Talk to the counselor": "تحدث إلى المرشد",

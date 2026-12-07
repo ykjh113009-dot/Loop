@@ -27,8 +27,8 @@ const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'PA
     check(`${label}: a bad month in the address falls back to this month`, (await p.locator('[data-calendar-month]').innerText()).trim() === monthName);
     check(`${label}: Upcoming Events lists the next events with date, time and place`, ev >= 1 && /\d{1,2}:\d{2}/.test(await p.locator('[data-card=events]').innerText()));
     const tiles = await p.locator('[data-tile]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-tile'), e.getAttribute('href')]));
-    check(`${label}: eight tiles with the right links`, JSON.stringify(tiles) === JSON.stringify([['Calendar & Events', '/events'], ['Activities & Challenges', '/challenges'], ['Houses', '/houses'], ['Leaderboards', '/leaderboard'], ['Student Council', '/council'], ['Volunteering', '/volunteering'], ['Loop Passport', '/passport'], ['Campus Map', '/campus']]), JSON.stringify(tiles));
-    check(`${label}: Campus Map is marked Soon`, /Soon/.test(await p.locator('[data-tile="Campus Map"]').innerText()));
+    check(`${label}: seven tiles with the right links (all new features are off)`, JSON.stringify(tiles) === JSON.stringify([['Events', '/events'], ['Activities & Challenges', '/challenges'], ['Houses', '/houses'], ['Leaderboards', '/leaderboard'], ['Student Council', '/council'], ['Volunteering', '/volunteering'], ['Loop Passport', '/passport']]), JSON.stringify(tiles));
+    check(`${label}: Campus Map is no longer in School Life`, (await p.locator('[data-tile="Campus Map"]').count()) === 0);
     const bad = [];
     for (const [, to] of tiles) { const r = await p.goto(BASE + to, { waitUntil: 'domcontentloaded' }); if (!r || r.status() >= 400) bad.push(to); }
     check(`${label}: every tile opens a real page`, bad.length === 0, bad.join(','));

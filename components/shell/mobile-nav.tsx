@@ -8,7 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { NavIcon } from "@/components/nav-icon";
 import { NavTree } from "@/components/shell/nav-tree";
 import type { ShellUser } from "@/components/shell/profile-menu";
-import { CATEGORIES, counselorLink } from "@/lib/nav";
+import { navCategories, counselorLink } from "@/lib/nav";
 import { signOut } from "@/app/actions/auth";
 import type { Badges } from "@/lib/badges";
 import { makeT, type Locale } from "@/lib/i18n";
@@ -49,7 +49,7 @@ export function MobileNav({ user, badges, locale, search = "", pathname: pathnam
               <button type="button" onClick={() => { setOpen(false); button.current?.focus(); }} aria-label={t("Close the menu")} className="rounded-full p-2 text-ink-2 hover:bg-brand-700/5"><X className="size-5" aria-hidden="true" /></button>
             </div>
             <nav aria-label={t("Menu")} className="mt-4 min-h-0 flex-1 overflow-y-auto">
-              <NavTree categories={CATEGORIES} badges={badges} locale={locale} search={search} pathname={pathname} onNavigate={() => setOpen(false)} />
+              <NavTree categories={navCategories(user?.nav)} badges={badges} locale={locale} search={search} pathname={pathname} onNavigate={() => setOpen(false)} />
             </nav>
             <div className="mt-2 space-y-0.5 border-t border-brand-700/10 pt-2">
               {user && <Link href={`/profile/${user.id}`} className="flex items-center gap-2.5 rounded-xl px-2 py-2"><Avatar avatar={user.avatar} size="sm" /><span className="min-w-0"><span className="block truncate text-sm font-semibold">{user.name}</span><span className="block truncate text-xs text-ink-2">{user.label}</span></span></Link>}

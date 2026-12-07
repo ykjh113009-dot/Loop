@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { addBlockedWord, addToRoster, removeBlockedWord, removeFromRoster, updateSchool } from "@/app/actions/admin";
+import { addBlockedWord, addToRoster, removeBlockedWord, removeFromRoster, updateSchool, updateSchoolLife } from "@/app/actions/admin";
+import { getSchoolSettings } from "@/lib/school-settings";
+import { BUILT } from "@/lib/nav-flags";
 import { ActionForm } from "@/components/action-form";
 import { AdminNav } from "@/components/admin-nav";
 import { PageHeader } from "@/components/page-header";
@@ -19,6 +21,7 @@ async function Settings() {
     supabase.from("roster").select("email, grade, role, alumni_year", { count: "exact" }).order("email").limit(200),
     supabase.from("blocked_words").select("id, word, school_id").order("word"),
   ]);
+  const life = await getSchoolSettings();
   const ours = (words ?? []).filter((w) => w.school_id);
   const shared = (words ?? []).filter((w) => !w.school_id);
 
@@ -48,6 +51,34 @@ async function Settings() {
         </section>
       ) : (
         <p className="card p-4 text-sm text-black/60">School name, grades and sign-up rules can only be changed by a Super Admin.</p>
+      )}
+
+      {me.isSuperAdmin && (
+        <section className="card p-4" data-school-life-settings>
+          <h2 className="font-semibold">School Life</h2>
+          <p className="mt-1 text-sm text-black/55">Choose which parts of School Life your school uses. Each new feature has its own switch and stays off until it is ready.</p>
+          <ActionForm action={updateSchoolLife} className="mt-3 space-y-3">
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" name="houses_enabled" defaultChecked={life.houses_enabled} className="mt-0.5 size-5 accent-brand-700" />
+              <span><strong>Use houses.</strong> When off, Houses is hidden and grades compete against each other instead.</span>
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block text-sm"><span className="label">Looped window starts</span><input type="time" name="looped_window_start" defaultValue={life.looped_window_start.slice(0, 5)} className="input" required /></label>
+              <label className="block text-sm"><span className="label">Looped window ends</span><input type="time" name="looped_window_end" defaultValue={life.looped_window_end.slice(0, 5)} className="input" required /></label>
+            </div>
+            <label className="block text-sm"><span className="label">Timezone</span><input name="timezone" defaultValue={life.timezone} className="input" required /></label>
+            <fieldset className="space-y-2">
+              <legend className="label">New features</legend>
+              {([["looped_enabled", "Looped", life.looped_enabled, BUILT.looped], ["newspaper_enabled", "Newspaper", life.newspaper_enabled, BUILT.newspaper], ["wrapped_enabled", "Wrapped", life.wrapped_enabled, BUILT.wrapped], ["yearbook_enabled", "Yearbook", life.yearbook_enabled, BUILT.yearbook]] as const).map(([name, label, value, built]) => (
+                <label key={name} className="flex items-center gap-3 text-sm">
+                  <input type="checkbox" name={name} defaultChecked={built && value} disabled={!built} className="size-5 accent-brand-700" />
+                  <span>{label}{!built && <span className="ms-2 text-black/45">Not built yet</span>}</span>
+                </label>
+              ))}
+            </fieldset>
+            <SubmitButton className="btn-primary w-full">Save</SubmitButton>
+          </ActionForm>
+        </section>
       )}
 
       <section className="card p-4">

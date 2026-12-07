@@ -1,30 +1,41 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Star, Trophy, ShieldCheck, BarChart3, Users, Heart, IdCard, type LucideIcon } from "lucide-react";
+import { ArrowRight, BarChart3, BookMarked, CalendarDays, Camera, ChevronLeft, ChevronRight, Clock, Heart, IdCard, MapPin, Newspaper, ShieldCheck, Sparkles, Star, Trophy, Users, type LucideIcon } from "lucide-react";
 import { requireMe } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { getMonthEvents, getUpcomingEvents } from "@/lib/dashboard";
 import { localParts } from "@/lib/time";
 import { PageSkeleton } from "@/components/skeleton";
+import { getNavFlags } from "@/lib/school-settings";
+import type { NavFlags } from "@/lib/nav-flags";
 
 export const metadata = { title: "School Life" };
 
-const TILES: { href: string; title: string; text: string; icon: LucideIcon; soon?: boolean }[] = [
-  { href: "/events", title: "Calendar & Events", text: "School dates, events and registrations.", icon: CalendarDays },
-  { href: "/challenges", title: "Activities & Challenges", text: "Competitions, activities and participation.", icon: Trophy },
-  { href: "/houses", title: "Houses", text: "House identity, points and competitions.", icon: ShieldCheck },
+type Tile = { href: string; title: string; text: string; icon: LucideIcon; soon?: boolean };
+
+// The cards under the calendar follow the same switches as the menu: a new feature shows up only when the school has it
+// on, and until then the older page it replaces keeps its card.
+const tilesFor = (f: NavFlags): Tile[] => [
+  { href: "/events", title: "Events", text: "School dates, events and registrations.", icon: CalendarDays },
+  f.looped
+    ? { href: "/looped", title: "Looped", text: "One photo a day with your school.", icon: Camera }
+    : { href: "/challenges", title: "Activities & Challenges", text: "Competitions, activities and participation.", icon: Trophy },
+  ...(f.houses ? [{ href: "/houses", title: "Houses", text: "House identity, points and competitions.", icon: ShieldCheck }] : []),
   { href: "/leaderboard", title: "Leaderboards", text: "Top students, houses and grades.", icon: BarChart3 },
   { href: "/council", title: "Student Council", text: "Representatives, ideas, voting and updates.", icon: Users },
   { href: "/volunteering", title: "Volunteering", text: "Opportunities and service records.", icon: Heart },
-  { href: "/passport", title: "Loop Passport", text: "Track your achievements and participation.", icon: IdCard },
-  { href: "/campus", title: "Campus Map", text: "Explore the school campus.", icon: MapPin, soon: true },
+  ...(f.newspaper ? [{ href: "/newspaper", title: "Newspaper", text: "News and stories from your school.", icon: Newspaper }] : []),
+  ...(f.yearbook ? [{ href: "/yearbook", title: "Yearbook", text: "Pages, notes and memories of the year.", icon: BookMarked }] : []),
+  f.wrapped
+    ? { href: "/wrapped", title: "Wrapped", text: "Your year in Loop, just for you.", icon: Sparkles }
+    : { href: "/passport", title: "Loop Passport", text: "Track your achievements and participation.", icon: IdCard },
 ];
 
 const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Hebron", hour: "numeric", minute: "2-digit", hour12: true });
 
 async function SchoolLife({ month }: { month?: string }) {
   await requireMe();
-  const { t, locale } = await getT();
+  const [{ t, locale }, flags] = await Promise.all([getT(), getNavFlags()]);
   const today = localParts(new Date());
   // The month shown: ?month=2026-11, or this month.
   const m = /^(\d{4})-(\d{2})$/.exec(month ?? "");
@@ -115,7 +126,7 @@ async function SchoolLife({ month }: { month?: string }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-school-tiles>
-        {TILES.map(({ href: to, title, text, icon: Icon, soon }) => (
+        {tilesFor(flags).map(({ href: to, title, text, icon: Icon, soon }) => (
           <Link key={to} href={to} className="relative isolate flex min-h-[170px] flex-col overflow-hidden rounded-3xl border border-brand-700/10 bg-white/85 p-5 shadow-[0_1px_2px_rgba(40,60,40,0.04)] hover:bg-white" data-tile={title}>
             <span className="pointer-events-none absolute -end-8 -top-10 -z-10 size-32 rounded-full bg-sage-soft/60" aria-hidden="true" />
             {soon && <span className="absolute end-3 top-3 rounded-full bg-sage-soft px-2.5 py-1 text-xs font-medium text-brand-800">{t("Soon")}</span>}

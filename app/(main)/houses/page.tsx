@@ -8,11 +8,15 @@ import { PageBanner } from "@/components/ui/page-banner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/skeleton";
 import { Glyph } from "@/components/glyph";
+import { redirect } from "next/navigation";
+import { getSchoolSettings } from "@/lib/school-settings";
 
 export const metadata = { title: "Houses" };
 
 async function Houses() {
   const me = await requireMe();
+  // A school that does not use houses competes grade against grade instead.
+  if (!(await getSchoolSettings()).houses_enabled) redirect("/leaderboard?view=grades");
   const { t } = await getT();
   const supabase = await createClient();
   const [{ data: week }, { data: all }, { data: info }, { data: mine }] = await Promise.all([

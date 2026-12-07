@@ -6,6 +6,7 @@ import { signOut } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
 import { LineIcon, type LineIconName } from "@/components/line-icon";
 import { makeT, type Locale } from "@/lib/i18n";
+import type { NavFlags } from "@/lib/nav-flags";
 
 export type ShellUser = {
   id: string;
@@ -16,6 +17,8 @@ export type ShellUser = {
   isAdmin: boolean;
   isCounselor: boolean;
   isStudent: boolean;
+  /** Which optional School Life features this school has on (decides the menu). */
+  nav?: NavFlags;
   /** Spendable Loop Points (students only). */
   points: number | null;
 };

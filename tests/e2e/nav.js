@@ -17,7 +17,7 @@ async function signIn(browser, email, viewport, mobile = false) {
 const TREE = {
   Home: ['Dashboard'],
   Community: ['Clubs', 'Groups', 'Chats', 'Polls', 'Saved'],
-  'School Life': ['Calendar & Events', 'Activities & Challenges', 'Houses', 'Leaderboards', 'Student Council', 'Volunteering', 'Loop Passport', 'Campus Map & Directory'],
+  'School Life': ['Events', 'Activities & Challenges', 'Houses', 'Leaderboards', 'Student Council', 'Volunteering', 'Loop Passport'],
   'Learning Hub': ['Academic Library', 'Tutors Directory'],
   Rewards: ['Reward Shop', 'Top 10 Prizes'],
 };

@@ -4,7 +4,7 @@ import { NavIcon } from "@/components/nav-icon";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { ProfileMenu, type ShellUser } from "@/components/shell/profile-menu";
 import { Sidebar } from "@/components/shell/sidebar";
-import { CATEGORIES, categoryActive } from "@/lib/nav";
+import { navCategories, categoryActive } from "@/lib/nav";
 import type { Badges } from "@/lib/badges";
 import { makeT, type Locale } from "@/lib/i18n";
 
@@ -116,7 +116,7 @@ export function ShellChrome({ user, badges, pathname, locale = "en", search = ""
       {/* ---------- phone: bottom tabs (the five categories) ---------- */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-brand-700/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden" data-bottom-tabs>
         <ul className="mx-auto flex max-w-2xl">
-          {CATEGORIES.map((cat) => {
+          {navCategories(user?.nav).map((cat) => {
             const active = categoryActive(current, "", cat);
             return (
               <li key={cat.key} className="min-w-0 flex-1">

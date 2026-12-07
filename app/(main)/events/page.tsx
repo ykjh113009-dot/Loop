@@ -130,6 +130,7 @@ async function Events({ searchParams }: { searchParams: PageProps<"/events">["se
         {EVENT_CATEGORIES.map((c) => (
           <Link key={c.id} href={link({ category: c.id })} className={`chip whitespace-nowrap ${category === c.id ? "bg-brand-700 text-white" : ""}`}><Glyph e={c.emoji} /> {t(c.label)}</Link>
         ))}
+        <Link href="/volunteering" className="chip whitespace-nowrap" data-event-volunteering><Glyph e="💚" /> {t("Volunteering")}</Link>
         <Link href={link({ mine: mine ? null : "1" })} className={`chip whitespace-nowrap ${mine ? "bg-brand-700 text-white" : ""}`}><Glyph e="✓" /> {t("I'm going")}</Link>
       </div>
 

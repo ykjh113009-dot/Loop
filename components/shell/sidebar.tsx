@@ -8,7 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { NavIcon } from "@/components/nav-icon";
 import { NavTree } from "@/components/shell/nav-tree";
 import type { ShellUser } from "@/components/shell/profile-menu";
-import { CATEGORIES, counselorLink } from "@/lib/nav";
+import { navCategories, counselorLink } from "@/lib/nav";
 import { signOut } from "@/app/actions/auth";
 import type { Badges } from "@/lib/badges";
 import { makeT, type Locale } from "@/lib/i18n";
@@ -51,7 +51,7 @@ export function Sidebar({ user, badges, locale, search = "", pathname }: { user:
       </div>
 
       <nav aria-label="Main" className="relative z-10 mt-5 min-h-0 flex-1 overflow-y-auto pe-0.5 [scrollbar-width:thin]">
-        <NavTree categories={CATEGORIES} badges={badges} locale={locale} search={search} pathname={pathname} collapsed={collapsed} />
+        <NavTree categories={navCategories(user?.nav)} badges={badges} locale={locale} search={search} pathname={pathname} collapsed={collapsed} />
       </nav>
 
       {/* Profile, settings and sign out stay out of the five categories. */}

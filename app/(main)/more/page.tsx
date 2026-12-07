@@ -5,7 +5,8 @@ import { getT } from "@/lib/i18n-server";
 import { NavIcon } from "@/components/nav-icon";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/skeleton";
-import { CATEGORIES, counselorLink } from "@/lib/nav";
+import { navCategories, counselorLink } from "@/lib/nav";
+import { getNavFlags } from "@/lib/school-settings";
 
 export const metadata = { title: "Menu" };
 
@@ -14,9 +15,10 @@ async function Menu() {
   const me = await requireMe();
   const { t } = await getT();
   const support = counselorLink(me);
+  const categories = navCategories(await getNavFlags());
   return (
     <div className="space-y-5">
-      {CATEGORIES.map((cat) => (
+      {categories.map((cat) => (
         <section key={cat.key} data-nav-group={cat.label}>
           <h2 className="section-title"><Link href={cat.href} className="hover:underline">{t(cat.label)}</Link></h2>
           <ul className="card divide-y divide-black/5 overflow-hidden">

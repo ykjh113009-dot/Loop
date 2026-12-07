@@ -8,6 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { ImageBanner } from "@/components/ui/image-banner";
 import { PageSkeleton } from "@/components/skeleton";
 import { Glyph, Place } from "@/components/glyph";
+import { getSchoolSettings } from "@/lib/school-settings";
 
 export const metadata = { title: "Leaderboards" };
 
@@ -16,7 +17,8 @@ async function Leaderboard({ searchParams }: { searchParams: PageProps<"/leaderb
   const me = await requireMe();
   const { period: rawPeriod, view: rawView, grade: rawGrade } = await searchParams;
   const period = rawPeriod === "all" ? "all" : "week";
-  const view = rawView === "grades" || rawView === "students" ? rawView : "houses";
+  const housesOn = (await getSchoolSettings()).houses_enabled;
+  const view = rawView === "grades" || rawView === "students" ? rawView : housesOn ? "houses" : "grades";
   const grade = Number(rawGrade) || null;
   const supabase = await createClient();
   const { t } = await getT();
@@ -27,7 +29,8 @@ async function Leaderboard({ searchParams }: { searchParams: PageProps<"/leaderb
     supabase.rpc("my_house"),
   ]);
   const link = (o: Record<string, string>) => `/leaderboard?${new URLSearchParams({ view, period, ...(grade ? { grade: String(grade) } : {}), ...o })}`;
-  const tabs = [["houses", t("Houses")], ["grades", t("Grades")], ["students", t("Students")]] as const;
+  const allTabs = [["houses", t("Houses")], ["grades", t("Grades")], ["students", t("Students")]] as const;
+  const tabs = allTabs.filter(([id]) => housesOn || id !== "houses");
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
