@@ -43,3 +43,10 @@ export async function signLooped(supabase: Supabase, paths: (string | null)[]) {
   const { data } = await supabase.storage.from("looped").createSignedUrls(unique, 3600);
   return new Map((data ?? []).flatMap((d) => (d.signedUrl && d.path ? [[d.path, d.signedUrl] as [string, string]] : [])));
 }
+
+export async function signNewspaper(supabase: Supabase, paths: (string | null)[]) {
+  const unique = [...new Set(paths.filter((p): p is string => !!p))];
+  if (unique.length === 0) return new Map<string, string>();
+  const { data } = await supabase.storage.from("newspaper").createSignedUrls(unique, 3600);
+  return new Map((data ?? []).flatMap((d) => (d.signedUrl && d.path ? [[d.path, d.signedUrl] as [string, string]] : [])));
+}

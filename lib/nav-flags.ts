@@ -15,7 +15,7 @@ export const DEFAULT_FLAGS: NavFlags = { houses: true, looped: false, newspaper:
 // here, so a school can never turn on a menu item that leads nowhere. Flip each one when its stage ships.
 export const BUILT: Record<"looped" | "newspaper" | "wrapped" | "yearbook", boolean> = {
   looped: true,
-  newspaper: false,
-  wrapped: false,
-  yearbook: false,
+  newspaper: true,
+  wrapped: true,
+  yearbook: true,
 };
