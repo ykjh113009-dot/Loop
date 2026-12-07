@@ -108,13 +108,15 @@ select tests.ok((select (public.looped_state())->>'streak')::int = 0, 'missing a
 reset role;
 
 -- Reactions and the gate: student 1 (posted) sees Maya's post and can react; student 3 (not posted) sees nothing.
+create temp table mp as select id from public.looped_posts where user_id = :maya;
+grant select on mp to authenticated;
 select tests.login(tests.u(1));
-select tests.ok((select count(*) from public.looped_feed()) = 2, 'a student who posted sees today''s visible posts');
-select public.react_looped((select id from public.looped_posts where user_id = :maya), 'fire');
+select tests.ok((select count(*) from public.looped_feed()) = 3, 'a student who posted sees today''s visible posts (the seeded post of student 2 counts too)');
+select public.react_looped((select id from mp), 'fire');
 select tests.ok((select (reactions->>'fire')::int from public.looped_feed() where mine = false limit 1) = 1, 'a reaction is counted');
-select public.react_looped((select id from public.looped_posts where user_id = :maya), 'fire');
+select public.react_looped((select id from mp), 'fire');
 select tests.ok((select count(*) from public.looped_reactions) = 0, 'tapping the same reaction takes it back');
-select tests.refused($$select public.react_looped((select id from public.looped_posts limit 1), 'poop')$$, 'Unknown reaction', 'only the fixed reactions are allowed');
+select tests.refused($$select public.react_looped((select id from mp), 'poop')$$, 'Unknown reaction', 'only the fixed reactions are allowed');
 reset role;
 select tests.login(tests.u(3));
 select tests.ok((select count(*) from public.looped_feed()) = 0, 'a student who has not posted sees nothing');
