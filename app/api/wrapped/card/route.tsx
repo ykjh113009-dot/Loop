@@ -1,26 +1,28 @@
 import { ImageResponse } from "next/og";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { getMe } from "@/lib/auth";
-import { getWrapped, resolvePeriod } from "@/lib/wrapped";
+import { getPublishedEdition, getWrapped } from "@/lib/wrapped";
 
 // A shareable picture with numbers only: no photos, no names, nobody else's content.
-export async function GET(request: NextRequest) {
+export async function GET() {
   const me = await getMe();
   if (!me || !me.isStudent) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
-  const q = request.nextUrl.searchParams;
-  const d = await getWrapped(resolvePeriod(q.get("period") ?? undefined, q.get("month") ?? undefined), me.id);
+  const edition = await getPublishedEdition();
+  if (!edition) return NextResponse.json({ error: "Wrapped is not published yet" }, { status: 404 });
+  const d = await getWrapped(edition, me.id);
+  const label = `${edition.school_year}–${edition.school_year + 1}`;
   const stats: [string, string][] = [
-    ["Best Loop streak", String(d.bestStreak)],
-    ["Challenges", String(d.challenges)],
-    ["Volunteer hours", String(d.volunteerHours)],
-    ["Events", String(d.events)],
+    ["Days active", String(d.stats.daysActive)],
+    ["Points earned", String(d.stats.points)],
+    ["Events", String(d.stats.events)],
+    ["Challenges", String(d.stats.challenges)],
   ];
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: "#1f3d2e", color: "#f6f1e4" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 44, opacity: 0.8 }}>My Loop Wrapped</div>
-          <div style={{ fontSize: 30, opacity: 0.6 }}>{d.period.label}</div>
+          <div style={{ fontSize: 30, opacity: 0.6 }}>{label}</div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 28 }}>
           {stats.map(([label, value]) => (

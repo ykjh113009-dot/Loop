@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/rewards", label: "Top 10 Prizes" },
   { href: "/admin/houses", label: "Houses" },
   { href: "/looped/schedule", label: "Looped" },
+  { href: "/admin/wrapped", label: "Wrapped" },
   { href: "/admin/applications", label: "Admin applications" },
   { href: "/admin/log", label: "Activity log" },
   { href: "/admin/settings", label: "Settings" },

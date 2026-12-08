@@ -1,55 +1,90 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import { signLooped } from "@/lib/images";
-import { getWrapped, resolvePeriod } from "@/lib/wrapped";
+import { getEditionById, getPublishedEdition, getWrapped, sampleWrapped, type WrappedData } from "@/lib/wrapped";
 import { Empty } from "@/components/empty";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/skeleton";
-import { Story, type Card } from "./story";
+import { Story, type Slide } from "./story";
 
 export const metadata = { title: "Wrapped" };
+
+type T = (key: string, vars?: Record<string, string | number>) => string;
+
+function buildSlides(d: WrappedData, t: T, photos: string[]): Slide[] {
+  const { stats: s, edition: e } = d;
+  const on = (c: keyof typeof e.chapters) => e.chapters[c] !== false;
+  const years = `${e.school_year}–${e.school_year + 1}`;
+  const stat = (value: number, label: string, decimals?: number) => (value > 0 ? [{ value, label, decimals }] : []);
+  const slides: Slide[] = [
+    { id: "open", kind: "opening", theme: "cream", eyebrow: t("Loop Wrapped {y}", { y: years }), title: t("Your year.\n*Your people.*\nYour memories."), note: t("A year worth remembering."), images: photos.slice(0, 4) },
+  ];
+
+  const activity = [
+    ...stat(s.daysActive, t("Days active")), ...stat(s.loginStreak, t("Best login streak (days)")), ...stat(s.posts, t("Posts")),
+    ...stat(s.comments, t("Comments")), ...stat(s.reactionsGiven, t("Reactions given")), ...stat(s.pollVotes, t("Poll votes")),
+    ...stat(s.loops, t("Loops posted")), ...stat(s.resources, t("Resources shared")),
+  ].slice(0, 6);
+  if (on("activity") && activity.length > 0) slides.push({ id: "activity", theme: "sage", eyebrow: t("Your Loop activity"), title: t("You *showed up.*"), stats: activity });
+
+  if (on("memories") && photos.length > 0) slides.push({ id: "memories", theme: "cream", eyebrow: t("Your memories"), title: t("Moments that *mattered.*"), images: photos, note: t("Only you can see these photos here.") });
+
+  const community = [
+    ...stat(s.events, t("Events joined")), ...stat(s.clubs, t("Clubs joined")), ...stat(s.volunteerHours, t("Volunteer hours"), 1), ...stat(s.volunteerEntries, t("Volunteer activities")),
+  ];
+  if (on("community") && community.length > 0) slides.push({ id: "community", theme: "sky", eyebrow: t("Your community"), title: t("You weren't doing it *alone.*"), stats: community });
+
+  const achievements = [
+    ...stat(s.points, t("Points earned")), ...stat(s.challenges, t("Challenges completed")), ...stat(s.badges, t("Badges earned")), ...stat(s.achievements, t("Achievements unlocked")),
+  ];
+  if (on("achievements") && (achievements.length > 0 || d.awards.length > 0)) {
+    slides.push({
+      id: "achievements", theme: "forest", eyebrow: t("Your achievements"), title: t("Look what *you did.*"), stats: achievements,
+      list: d.awards.map((a) => ({ title: t(a.label), sub: t("You reached {n} {unit}", { n: a.value, unit: t(a.unit) }) })),
+    });
+  }
+
+  const year: { title: string; sub: string }[] = [];
+  if (d.house) year.push({ title: t("{house} house", { house: d.house.name }), sub: t("Ranked {r} of {n}. Houses are ranked, people never are.", { r: d.house.rank, n: d.house.of }) });
+  if (s.articlesWritten > 0) year.push({ title: t("Articles you published"), sub: t("{n} in Loop Times", { n: s.articlesWritten }) });
+  if (s.articlesRead > 0) year.push({ title: t("Articles you read"), sub: t("{n} in Loop Times", { n: s.articlesRead }) });
+  if (on("year") && year.length > 0) slides.push({ id: "year", theme: "cream", eyebrow: t("Your school year"), title: t("You were part of the *story.*"), list: year });
+
+  slides.push({ id: "final", kind: "final", theme: "sky", eyebrow: t("Loop Wrapped {y}", { y: years }), title: t("And that's *a wrap.*"), note: t("Your {y} story. See you next year.", { y: years }), images: photos.slice(0, 3) });
+  return slides;
+}
 
 async function Wrapped({ searchParams }: { searchParams: PageProps<"/wrapped">["searchParams"] }) {
   const me = await requireMe();
   const { t, locale } = await getT();
-  if (!me.isStudent) return <Empty emoji="✨" title={t("Wrapped is for current students")} />;
   const sp = await searchParams;
-  const period = resolvePeriod(typeof sp.period === "string" ? sp.period : undefined, typeof sp.month === "string" ? sp.month : undefined);
-  const d = await getWrapped(period, me.id);
-  const urls = d.topLoop ? await signLooped(await createClient(), [d.topLoop.thumb]) : new Map<string, string>();
+  const previewId = typeof sp.preview === "string" ? sp.preview : null;
+  const wantSample = sp.sample === "1";
 
-  const cards: Card[] = [];
-  if (d.loops > 0) cards.push({ id: "loops", big: String(d.loops), title: t("Loops you posted"), note: d.bestStreak > 1 ? t("Your best streak was {n} days in a row.", { n: d.bestStreak }) : t("{n} of them on time.", { n: d.onTime }) });
-  if (d.topLoop) cards.push({ id: "top", big: String(d.topLoop.reactions), title: t("Reactions on your favourite Loop"), img: urls.get(d.topLoop.thumb), note: t("Only you can see this.") });
-  if (d.events > 0) cards.push({ id: "events", big: String(d.events), title: t("Events you joined") });
-  if (d.volunteerHours > 0) cards.push({ id: "vol", big: String(d.volunteerHours), title: t("Volunteering hours"), note: t("Thank you for giving your time.") });
-  if (d.challenges > 0) cards.push({ id: "ch", big: String(d.challenges), title: t("Challenges completed") });
-  if (d.articlesWritten > 0 || d.articlesRead > 0) cards.push({ id: "news", big: String(d.articlesWritten || d.articlesRead), title: d.articlesWritten > 0 ? t("Articles you published") : t("Articles you read") });
-  if (d.house) cards.push({ id: "house", big: `#${d.house.rank}`, title: t("{house} in the house race", { house: d.house.name }), note: t("Out of {n} houses. Houses are ranked, people never are.", { n: d.house.of }) });
-  cards.push({ id: "points", big: String(d.points), title: t("Points earned"), note: t("Thank you for being part of Loop.") });
+  // Only an admin can open a draft. Everyone else sees the published edition, or a waiting screen.
+  if (previewId && !me.isAdmin) return <Empty emoji="✨" title={t("Wrapped is not open yet")} />;
+  if (!previewId && !me.isStudent) return <Empty emoji="✨" title={t("Wrapped is for current students")} />;
+  const edition = previewId ? await getEditionById(previewId) : await getPublishedEdition();
+  if (!edition) return <Empty emoji="🎁" title={t("Your Wrapped isn't ready yet")}>{t("Your school hasn't published this year's Wrapped. Check back at the end of the year.")}</Empty>;
 
-  const tab = (kind: string, label: string) => (
-    <Link href={`/wrapped?period=${kind}`} className={`flex-1 rounded-lg px-3 py-1.5 text-center text-sm font-medium ${period.kind === kind ? "bg-brand-700 text-white shadow-sm" : "text-black/55 hover:bg-sage-soft/60"}`}>{label}</Link>
-  );
+  const d = previewId && wantSample ? sampleWrapped(edition) : await getWrapped(edition, me.id);
+  if (!d.unlocked) return <Empty emoji="🌱" title={t("Not enough yet to make your Wrapped")}>{t("Post a Loop, join an event or finish a challenge. Your Wrapped fills in as you take part.")}</Empty>;
+
+  const urls = d.memories.length ? await signLooped(await createClient(), d.memories.map((m) => m.thumb)) : new Map<string, string>();
+  const photos = d.memories.flatMap((m) => (urls.get(m.thumb) ? [urls.get(m.thumb)!] : []));
+  const slides = buildSlides(d, t, photos);
+
   return (
-    <div className="mx-auto max-w-md space-y-4">
-      <div className="flex gap-1 rounded-xl bg-black/5 p-1">{tab("month", t("This month"))}{tab("year", t("This school year"))}</div>
-      {!d.unlocked ? (
-        <Empty emoji="🌱" title={t("Not enough yet to make your Wrapped")}>{t("Post a Loop, join an event or finish a challenge. Your Wrapped fills in as you take part.")}</Empty>
-      ) : (
-        <>
-          <Story cards={cards} locale={locale} />
-          <div className="flex flex-wrap gap-2">
-            <a href={`/api/wrapped/card?period=${period.kind}${period.month ? `&month=${period.month}` : ""}`} download="my-loop-wrapped.png" className="btn-primary flex-1 text-center">{t("Download share card")}</a>
-            <Link href="/wrapped/achievements" className="btn-secondary flex-1 text-center">{t("Export my achievements")}</Link>
-          </div>
-          <p className="text-xs text-black/50">{t("Only you can see your Wrapped. The share card shows numbers only: never photos or other students.")}</p>
-        </>
-      )}
-    </div>
+    <Story
+      slides={slides}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      exitHref={previewId ? "/admin/wrapped" : "/school-life"}
+      shareHref={previewId ? "#" : "/api/wrapped/card"}
+      sample={d.sample}
+      labels={{ start: t("Start your story"), next: t("Next"), back: t("Back"), close: t("Close"), share: t("Share your Wrapped"), replay: t("Replay your Wrapped"), of: t("of"), sample: t("Sample numbers: made up, shown only to you.") }}
+    />
   );
 }
 
