@@ -275,7 +275,7 @@ export function WelcomeWizard({
               <p className="text-center text-xs text-black/45">{picked.length}/10</p>
               <label className="flex items-start gap-3 rounded-2xl bg-black/[0.03] p-3 text-sm">
                 <input type="checkbox" checked={rules} onChange={(e) => setRules(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" data-rules />
-                <span>{t("I agree to the")} <Link href="/rules" target="_blank" className="font-semibold underline">{t("community rules")}</Link>: {t("be kind, use my real name, and report anything that makes me or others uncomfortable.")}</span>
+                <span>{t("I agree to the")} <Link href="/rules" target="_blank" className="font-semibold underline">{t("community rules")}</Link>: {t("respect others, use my real name, protect other people's privacy, follow my school's rules, and report anything unsafe.")}</span>
               </label>
               {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <div className="flex items-center justify-between">
