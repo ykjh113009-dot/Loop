@@ -2,7 +2,9 @@
 
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireMe } from "@/lib/auth";
+import { getMe, requireMe } from "@/lib/auth";
+import { AGREEMENT_VERSION } from "@/lib/agreement";
+import { untyped } from "@/lib/untyped";
 import { AVATARS } from "@/lib/avatars";
 import { friendlyError, type ActionResult } from "@/lib/errors";
 
@@ -12,6 +14,10 @@ function readInterests(formData: FormData) {
 
 export async function completeOnboarding(_: ActionResult, formData: FormData): Promise<ActionResult> {
   if (formData.get("rules") !== "on") return { error: "Please agree to the community rules." };
+  const who = await getMe();
+  const needsGuardian = !!who && who.role !== "counselor" && who.alumni_year === null;
+  const guardian = formData.get("guardian") === "on";
+  if (needsGuardian && !guardian) return { error: "A parent or guardian must agree before you join." };
   const avatar = String(formData.get("avatar") ?? "");
   if (!AVATARS.includes(avatar)) return { error: "Please choose an avatar." };
 
@@ -25,6 +31,8 @@ export async function completeOnboarding(_: ActionResult, formData: FormData): P
     p_photo: String(formData.get("image_path") ?? ""),
   });
   if (error) return { error: friendlyError(error) };
+  // Keep a record of which version of the agreement was accepted, and whether a parent or guardian was confirmed.
+  await untyped(supabase).rpc("accept_agreement", { p_version: AGREEMENT_VERSION, p_guardian: guardian });
   // The welcome screen shows next, then the person continues to Home.
   return { ok: true };
 }

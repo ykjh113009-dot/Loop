@@ -102,6 +102,7 @@ export default function LoginPage(props: PageProps<"/login">) {
           </span>
           <Link href="/rules">Community rules</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </div>
       </div>
     </main>

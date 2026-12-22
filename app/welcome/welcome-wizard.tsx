@@ -55,6 +55,7 @@ export function WelcomeWizard({
   const [bio, setBio] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
   const [rules, setRules] = useState(false);
+  const [guardian, setGuardian] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [seconds, setSeconds] = useState(6);
@@ -83,6 +84,7 @@ export function WelcomeWizard({
   function finish() {
     setError(null);
     if (!rules) return setError(t("Please agree to the community rules."));
+    if (needsClass && !guardian) return setError(t("A parent or guardian must agree before you join."));
     const fd = new FormData();
     fd.set("avatar", avatar);
     if (photo) fd.set("image_path", photo.path);
@@ -90,6 +92,7 @@ export function WelcomeWizard({
     if (section) fd.set("section", section);
     fd.set("bio", bio);
     fd.set("rules", "on");
+    if (guardian) fd.set("guardian", "on");
     picked.forEach((id) => fd.append("interest", String(id)));
     start(async () => {
       const r = await completeOnboarding(null, fd);
@@ -275,8 +278,14 @@ export function WelcomeWizard({
               <p className="text-center text-xs text-black/45">{picked.length}/10</p>
               <label className="flex items-start gap-3 rounded-2xl bg-black/[0.03] p-3 text-sm">
                 <input type="checkbox" checked={rules} onChange={(e) => setRules(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" data-rules />
-                <span>{t("I agree to the")} <Link href="/rules" target="_blank" className="font-semibold underline">{t("community rules")}</Link>: {t("respect others, use my real name, protect other people's privacy, follow my school's rules, and report anything unsafe.")}</span>
+                <span>{t("I agree to the")} <Link href="/terms" target="_blank" className="font-semibold underline">{t("Terms of Service")}</Link>, <Link href="/privacy" target="_blank" className="font-semibold underline">{t("Privacy notice")}</Link> {t("and")} <Link href="/rules" target="_blank" className="font-semibold underline">{t("community rules")}</Link>: {t("respect others, use my real name, protect other people's privacy, follow my school's rules, and report anything unsafe.")}</span>
               </label>
+              {needsClass && (
+                <label className="flex items-start gap-3 rounded-2xl bg-black/[0.03] p-3 text-sm">
+                  <input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" data-guardian />
+                  <span>{t("My parent or guardian knows I am joining Loop and agrees to it, including photos and posts shared with my school.")}</span>
+                </label>
+              )}
               {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <div className="flex items-center justify-between">
                 <button type="button" onClick={() => setStep(0)} className="btn-ghost">← {t("Back")}</button>

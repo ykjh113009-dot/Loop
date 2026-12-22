@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 // Pages anyone can open without signing in.
-const PUBLIC_PATHS = ["/login", "/auth", "/rules", "/privacy"];
+const PUBLIC_PATHS = ["/login", "/auth", "/rules", "/privacy", "/terms"];
 
 // Runs before every page: keeps the sign-in fresh and sends signed-out
 // visitors to the login page, so nothing is visible to outsiders.
