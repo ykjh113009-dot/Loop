@@ -129,3 +129,20 @@ export function sampleWrapped(edition: Edition): WrappedData {
   };
   return { edition, sample: true, stats, memories: [], house: { name: "Sample", rank: 2, of: 4 }, awards: earnedAwards(stats, edition.awards), unlocked: true };
 }
+
+export type GroupStats = {
+  hidden?: boolean; students: number; activeStudents: number; events: number; clubs: number; posts: number; comments: number;
+  challenges: number; volunteerHours: number; points: number; loops: number; articles: number; yearbookPages: number;
+};
+
+// Totals for a whole grade (or the whole school when grade is null). The database hides it when fewer than 5 students took part.
+export async function getGroupWrapped(edition: Edition, grade: number | null): Promise<GroupStats> {
+  const p = period(edition);
+  const { data } = await untyped(await createClient()).rpc<Record<string, unknown>>("wrapped_group_stats", { p_from: p.from, p_to: p.to, p_grade: grade });
+  const r = data ?? {};
+  return {
+    hidden: r.hidden === true || !r.students, students: n(r.students), activeStudents: n(r.active_students), events: n(r.events), clubs: n(r.clubs),
+    posts: n(r.posts), comments: n(r.comments), challenges: n(r.challenges), volunteerHours: Math.round(n(r.volunteer_hours) * 10) / 10,
+    points: n(r.points), loops: n(r.loops), articles: n(r.articles), yearbookPages: n(r.yearbook_pages),
+  };
+}

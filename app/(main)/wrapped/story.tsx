@@ -70,7 +70,7 @@ function Collage({ images, big }: { images: string[]; big?: boolean }) {
   );
 }
 
-export function Story({ slides, labels, dir, exitHref, shareHref, sample }: { slides: Slide[]; labels: StoryLabels; dir: "ltr" | "rtl"; exitHref: string; shareHref: string; sample: boolean }) {
+export function Story({ slides, labels, dir, exitHref, shareHref, sample, links = [] }: { slides: Slide[]; labels: StoryLabels; dir: "ltr" | "rtl"; exitHref: string; shareHref: string; sample: boolean; links?: { href: string; label: string }[] }) {
   const [i, setI] = useState(0);
   const touch = useRef<number | null>(null);
   const last = slides.length - 1;
@@ -148,7 +148,10 @@ export function Story({ slides, labels, dir, exitHref, shareHref, sample }: { sl
           {opening && <button type="button" onClick={() => go(1)} className="rounded-full px-6 py-4 text-lg font-semibold" style={{ background: th.fg, color: th.bg }}>{labels.start}</button>}
           {final && (
             <>
-              <a href={shareHref} download="my-loop-wrapped.png" className="rounded-full px-6 py-4 text-center text-lg font-semibold" style={{ background: th.fg, color: th.bg }}>{labels.share}</a>
+              {links.map((l) => (
+                <Link key={l.href} href={l.href} className="rounded-full px-6 py-3 text-center font-semibold" style={{ background: th.soft }}>{l.label}</Link>
+              ))}
+              {shareHref !== "#" && <a href={shareHref} download="my-loop-wrapped.png" className="rounded-full px-6 py-4 text-center text-lg font-semibold" style={{ background: th.fg, color: th.bg }}>{labels.share}</a>}
               <button type="button" onClick={() => setI(0)} className="rounded-full px-6 py-3 font-semibold" style={{ background: th.soft }}>{labels.replay}</button>
             </>
           )}

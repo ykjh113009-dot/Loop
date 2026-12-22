@@ -3,7 +3,7 @@ import { requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import { signLooped } from "@/lib/images";
-import { getEditionById, getPublishedEdition, getWrapped, sampleWrapped, type WrappedData } from "@/lib/wrapped";
+import { getEditionById, getGroupWrapped, getPublishedEdition, getWrapped, sampleWrapped, type Edition, type GroupStats, type WrappedData } from "@/lib/wrapped";
 import { Empty } from "@/components/empty";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/skeleton";
@@ -56,6 +56,24 @@ function buildSlides(d: WrappedData, t: T, photos: string[]): Slide[] {
   return slides;
 }
 
+function groupSlides(g: GroupStats, e: Edition, grade: number | null, t: T): Slide[] {
+  const years = `${e.school_year}–${e.school_year + 1}`;
+  const on = (c: keyof typeof e.chapters) => e.chapters[c] !== false;
+  const stat = (value: number, label: string, decimals?: number) => (value > 0 ? [{ value, label, decimals }] : []);
+  const who = grade ? t("Grade {g}", { g: grade }) : t("Our school");
+  const slides: Slide[] = [{ id: "open", kind: "opening", theme: "cream", eyebrow: `${who} · ${years}`, title: t("Our year.\n*Our people.*\nOur memories."), note: t("A year worth remembering.") }];
+  const activity = [...stat(g.activeStudents, t("Students took part")), ...stat(g.posts, t("Posts")), ...stat(g.comments, t("Comments")), ...stat(g.loops, t("Loops posted"))];
+  if (on("activity") && activity.length) slides.push({ id: "activity", theme: "sage", eyebrow: t("Our Loop activity"), title: t("We *showed up.*"), stats: activity });
+  const community = [...stat(g.events, t("Events joined")), ...stat(g.clubs, t("Clubs joined")), ...stat(g.volunteerHours, t("Volunteer hours"), 1)];
+  if (on("community") && community.length) slides.push({ id: "community", theme: "sky", eyebrow: t("Our community"), title: t("We weren't doing it *alone.*"), stats: community });
+  const ach = [...stat(g.points, t("Points earned together")), ...stat(g.challenges, t("Challenges completed"))];
+  if (on("achievements") && ach.length) slides.push({ id: "ach", theme: "forest", eyebrow: t("Our achievements"), title: t("Look what *we did.*"), stats: ach });
+  const year = [...stat(g.articles, t("Articles in Loop Times")), ...stat(g.yearbookPages, t("Yearbook pages"))];
+  if (!grade && on("year") && year.length) slides.push({ id: "year", theme: "cream", eyebrow: t("Our school year"), title: t("We were part of the *story.*"), stats: year });
+  slides.push({ id: "final", kind: "final", theme: "sky", eyebrow: `${who} · ${years}`, title: t("And that's *a wrap.*"), note: t("Totals only. Nobody's own numbers are shown here.") });
+  return slides;
+}
+
 async function Wrapped({ searchParams }: { searchParams: PageProps<"/wrapped">["searchParams"] }) {
   const me = await requireMe();
   const { t, locale } = await getT();
@@ -68,6 +86,17 @@ async function Wrapped({ searchParams }: { searchParams: PageProps<"/wrapped">["
   if (!previewId && !me.isStudent) return <Empty emoji="✨" title={t("Wrapped is for current students")} />;
   const edition = previewId ? await getEditionById(previewId) : await getPublishedEdition();
   if (!edition) return <Empty emoji="🎁" title={t("Your Wrapped isn't ready yet")}>{t("Your school hasn't published this year's Wrapped. Check back at the end of the year.")}</Empty>;
+
+  const view = sp.view === "class" ? "class" : sp.view === "school" ? "school" : "me";
+  const labelsBase = { start: t("Start your story"), next: t("Next"), back: t("Back"), close: t("Close"), share: t("Share your Wrapped"), replay: t("Replay your Wrapped"), of: t("of"), sample: t("Sample numbers: made up, shown only to you.") };
+  if (view !== "me") {
+    const gradeParam = typeof sp.grade === "string" ? Number(sp.grade) : NaN;
+    const grade = view === "class" ? (Number.isInteger(gradeParam) && previewId ? gradeParam : me.grade) : null;
+    if (view === "class" && !grade) return <Empty emoji="🏫" title={t("Not enough students to show this yet")} />;
+    const g = await getGroupWrapped(edition, grade);
+    if (g.hidden) return <Empty emoji="🏫" title={t("Not enough students to show this yet")}>{t("Class and school totals appear once at least 5 students have taken part.")}</Empty>;
+    return <Story slides={groupSlides(g, edition, grade, t)} dir={locale === "ar" ? "rtl" : "ltr"} exitHref={previewId ? "/admin/wrapped" : "/wrapped"} shareHref="#" sample={false} labels={labelsBase} links={[{ href: previewId ? `/wrapped?preview=${previewId}` : "/wrapped", label: t("Back to my Wrapped") }]} />;
+  }
 
   const d = previewId && wantSample ? sampleWrapped(edition) : await getWrapped(edition, me.id);
   if (!d.unlocked) return <Empty emoji="🌱" title={t("Not enough yet to make your Wrapped")}>{t("Post a Loop, join an event or finish a challenge. Your Wrapped fills in as you take part.")}</Empty>;
@@ -82,8 +111,9 @@ async function Wrapped({ searchParams }: { searchParams: PageProps<"/wrapped">["
       dir={locale === "ar" ? "rtl" : "ltr"}
       exitHref={previewId ? "/admin/wrapped" : "/school-life"}
       shareHref={previewId ? "#" : "/api/wrapped/card"}
+      links={[{ href: previewId ? `/wrapped?preview=${previewId}&view=class&grade=${me.grade ?? 10}` : "/wrapped?view=class", label: t("See your grade's Wrapped") }, { href: previewId ? `/wrapped?preview=${previewId}&view=school` : "/wrapped?view=school", label: t("See the school's Wrapped") }]}
       sample={d.sample}
-      labels={{ start: t("Start your story"), next: t("Next"), back: t("Back"), close: t("Close"), share: t("Share your Wrapped"), replay: t("Replay your Wrapped"), of: t("of"), sample: t("Sample numbers: made up, shown only to you.") }}
+      labels={labelsBase}
     />
   );
 }
