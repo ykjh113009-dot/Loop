@@ -100,7 +100,7 @@ export default function LoginPage(props: PageProps<"/login">) {
             </svg>
             Private to your school
           </span>
-          <Link href="/rules">Community rules</Link>
+          <Link href="/rules">Rules</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </div>

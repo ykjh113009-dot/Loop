@@ -277,12 +277,12 @@ export function WelcomeWizard({
               </div>
               <p className="text-center text-xs text-black/45">{picked.length}/10</p>
               <label className="flex items-start gap-3 rounded-2xl bg-black/[0.03] p-3 text-sm">
-                <input type="checkbox" checked={rules} onChange={(e) => setRules(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" data-rules />
+                <input type="checkbox" checked={rules} onChange={(e) => { setRules(e.target.checked); setError(null); }} className="mt-0.5 size-5 accent-brand-700" data-rules />
                 <span>{t("I agree to the")} <Link href="/terms" target="_blank" className="font-semibold underline">{t("Terms of Service")}</Link>, <Link href="/privacy" target="_blank" className="font-semibold underline">{t("Privacy notice")}</Link> {t("and")} <Link href="/rules" target="_blank" className="font-semibold underline">{t("community rules")}</Link>: {t("respect others, use my real name, protect other people's privacy, follow my school's rules, and report anything unsafe.")}</span>
               </label>
               {needsClass && (
                 <label className="flex items-start gap-3 rounded-2xl bg-black/[0.03] p-3 text-sm">
-                  <input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" data-guardian />
+                  <input type="checkbox" checked={guardian} onChange={(e) => { setGuardian(e.target.checked); setError(null); }} className="mt-0.5 size-5 accent-brand-700" data-guardian />
                   <span>{t("My parent or guardian knows I am joining Loop and agrees to it, including photos and posts shared with my school.")}</span>
                 </label>
               )}
